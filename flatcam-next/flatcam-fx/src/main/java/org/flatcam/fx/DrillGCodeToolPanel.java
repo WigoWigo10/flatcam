@@ -228,9 +228,9 @@ final class DrillGCodeToolPanel {
         TextField offsetZ = field(ToolDefaults.text("drilling.offsetz", metric));
         cutZ.setId("drill-cut-z"); depthPerPass.setId("drill-depth-per-pass"); travelZ.setId("drill-travel-z");
         feedZ.setId("drill-feed-z"); dwellTime.setId("drill-dwell-time"); offsetZ.setId("drill-offset-z");
-        CheckBox multiDepth = new CheckBox("Multi-Depth");
+        CheckBox multiDepth = new CheckBox(UiTerms.t("Multi-Depth"));
         multiDepth.setId("drill-multi-depth");
-        CheckBox dwell = new CheckBox("Dwell");
+        CheckBox dwell = new CheckBox(UiTerms.t("Dwell"));
         dwell.setId("drill-dwell");
         multiDepth.setTooltip(new Tooltip(I18n.text("ui.a848cf380f47")));
         dwell.setTooltip(new Tooltip(I18n.text("ui.8482466b261b")));
@@ -316,11 +316,11 @@ final class DrillGCodeToolPanel {
         GridPane perTool = new GridPane();
         perTool.setHgap(8);
         perTool.setVgap(8);
-        perTool.addRow(0, new Label("Cut Z:"), cutZ);
+        perTool.addRow(0, new Label(UiTerms.t("Cut Z:")), cutZ);
         perTool.addRow(1, multiDepth, depthPerPass);
-        perTool.addRow(2, new Label("Travel Z:"), travelZ);
-        perTool.addRow(3, new Label("Feedrate Z:"), feedZ);
-        Label spindleLabel = new Label("Spindle RPM:");
+        perTool.addRow(2, new Label(UiTerms.t("Travel Z:")), travelZ);
+        perTool.addRow(3, new Label(UiTerms.t("Feedrate Z:")), feedZ);
+        Label spindleLabel = new Label(UiTerms.t("Spindle RPM:"));
         perTool.addRow(4, spindleLabel, spindle);
         perTool.addRow(5, dwell, dwellTime);
         perTool.addRow(6, new Label("Offset Z:"), offsetZ);

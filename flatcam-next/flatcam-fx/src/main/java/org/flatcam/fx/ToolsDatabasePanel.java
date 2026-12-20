@@ -67,7 +67,7 @@ final class ToolsDatabasePanel extends BorderPane {
         TableColumn<Row, Number> id = new TableColumn<>("ID"); id.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().id()));
         id.setMinWidth(36); id.setMaxWidth(65);
         TableColumn<Row, String> name = new TableColumn<>(I18n.text("ui.790ed3656292")); name.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
-        TableColumn<Row, Number> dia = new TableColumn<>("Dia"); dia.setCellValueFactory(c -> new SimpleDoubleProperty(c.getValue().diameter()));
+        TableColumn<Row, Number> dia = new TableColumn<>(UiTerms.t("Dia")); dia.setCellValueFactory(c -> new SimpleDoubleProperty(c.getValue().diameter()));
         dia.setMinWidth(55); dia.setMaxWidth(95);
         table.getColumns().add(id); table.getColumns().add(name); table.getColumns().add(dia);
         table.setPlaceholder(new Label(I18n.text("ui.97e6f067942c")));

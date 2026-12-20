@@ -149,7 +149,7 @@ final class GeometryCncToolPanel {
                 : Double.toString(defaults.safeZ()));
         TextField cutDepthField = new TextField(defaults == null ? ToolDefaults.text("geometry.cutz", metric)
                 : Double.toString(defaults.cutZ()));
-        CheckBox multiDepthCb = new CheckBox("Multi-Depth");
+        CheckBox multiDepthCb = new CheckBox(UiTerms.t("Multi-Depth"));
         multiDepthCb.setSelected(defaults != null && defaults.multiDepth());
         ComboBox<org.flatcam.cam.gcode.GeometryPassStrategy> passStrategy=new ComboBox<>();
         passStrategy.getItems().setAll(org.flatcam.cam.gcode.GeometryPassStrategy.values());
@@ -171,7 +171,7 @@ final class GeometryCncToolPanel {
         TextField rapidFeedField = new TextField(defaults == null ? "0" : Double.toString(defaults.rapidFeedRate()));
         TextField feedZField = new TextField(defaults == null ? feedField.getText() : Double.toString(defaults.feedRateZ()));
         feedZField.setId("cnc-feed-z");
-        CheckBox dwellCb = new CheckBox("Dwell");
+        CheckBox dwellCb = new CheckBox(UiTerms.t("Dwell"));
         dwellCb.setSelected(defaults != null && defaults.dwell());
         dwellCb.setId("cnc-dwell");
         TextField dwellField = new TextField(defaults == null ? "1" : Double.toString(defaults.dwellSeconds()));
@@ -289,7 +289,7 @@ final class GeometryCncToolPanel {
         grid.addRow(row++, multiDepthCb, depthPerPassField);
         grid.addRow(row++,new Label(I18n.text("ui.fa4b5b467ada")),passStrategy);
         grid.addRow(row++, new Label("Feed rate:"), feedField);
-        grid.addRow(row++, new Label("Feedrate Z:"), feedZField);
+        grid.addRow(row++, new Label(UiTerms.t("Feedrate Z:")), feedZField);
         grid.addRow(row++, dwellCb, dwellField);
         grid.addRow(row++, extraCb, extraField);
         grid.addRow(row++, new Label("Tool Offset:"), offset);

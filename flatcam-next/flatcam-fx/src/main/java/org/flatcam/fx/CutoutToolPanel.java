@@ -126,7 +126,7 @@ final class CutoutToolPanel {
         marginField.setId("cutout-margin");
         TextField cutZ = new TextField(ToolDefaults.text("cutout.cutz", metric)); cutZ.setId("cutout-cut-z");
         var zInput = new MachiningZInput("cutout-z-policy-note");
-        CheckBox multiDepth = new CheckBox("Multi-Depth"); multiDepth.setId("cutout-multi-depth"); multiDepth.setSelected(ToolDefaults.flag("cutout.multidepth"));
+        CheckBox multiDepth = new CheckBox(UiTerms.t("Multi-Depth")); multiDepth.setId("cutout-multi-depth"); multiDepth.setSelected(ToolDefaults.flag("cutout.multidepth"));
         TextField perPass = new TextField(ToolDefaults.text("cutout.depthperpass", metric)); perPass.setId("cutout-depth-per-pass");
         perPass.disableProperty().bind(multiDepth.selectedProperty().not());
         TextField thinZ = new TextField(ToolDefaults.text("cutout.thinz", metric)); thinZ.setId("cutout-thin-z");
@@ -270,7 +270,7 @@ final class CutoutToolPanel {
         grid.addRow(6, new Label(I18n.text("ui.5a96ffdb7ee4")), gapTypeCombo);
         grid.addRow(7, new Label("M-Bites dia:"), biteDiameterField);
         grid.addRow(8, new Label("M-Bites spacing:"), biteSpacingField);
-        grid.addRow(9, new Label("Cut Z:"), cutZ);
+        grid.addRow(9, new Label(UiTerms.t("Cut Z:")), cutZ);
         grid.addRow(10, multiDepth, perPass);
         grid.addRow(11, new Label("Thin Depth:"), thinZ);
         grid.add(internalCuts, 0, 12, 2, 1);

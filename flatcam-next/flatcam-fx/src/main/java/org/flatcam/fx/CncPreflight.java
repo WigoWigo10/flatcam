@@ -78,10 +78,10 @@ final class CncPreflight {
             if (profile == GCodePreprocessor.Z_LASER || profile == GCodePreprocessor.MARLIN_LASER_FAN_PIN
                     || profile == GCodePreprocessor.MARLIN_LASER_SPINDLE_PIN)
                 details.add(value(I18n.text("ui.57d91052f6a7"), number(p.safeZ()), i, "cnc-safe-z"));
-            details.add(value("Dwell", !p.dwell() ? I18n.text("ui.f47dfde9cb6f") : profile.isLaser() ? I18n.text("ui.db7705bb30cd") : profile.controlsSpindle(p.spindleSpeedRpm())
+            details.add(value(UiTerms.t("Dwell"), !p.dwell() ? I18n.text("ui.f47dfde9cb6f") : profile.isLaser() ? I18n.text("ui.db7705bb30cd") : profile.controlsSpindle(p.spindleSpeedRpm())
                     ? number(p.dwellSeconds()) + " s" : I18n.text("ui.826446dfe890"), i, "cnc-dwell"));
             details.add(value(I18n.text("ui.60fa7b5bd3b3"), p.offset() + (p.offset() == ToolPathOffset.CUSTOM ? " (" + number(p.customOffset()) + ")" : ""), i, "cnc-offset"));
-            details.add(value("Extra Cut", profile.isLaser() ? I18n.text("ui.9e3cc8a124a3") : p.extraCut() ? number(p.extraCutLength()) + " " + unit(units) : I18n.text("ui.f47dfde9cb6f"), i, "cnc-extra-length"));
+            details.add(value(UiTerms.t("Extra Cut"), profile.isLaser() ? I18n.text("ui.9e3cc8a124a3") : p.extraCut() ? number(p.extraCutLength()) + " " + unit(units) : I18n.text("ui.f47dfde9cb6f"), i, "cnc-extra-length"));
             details.add(value(I18n.text("ui.4ab70b7c88af"), empty ? I18n.text("ui.3fb8df6736c4") : I18n.text("ui.958178d22851") + number, i, "cnc-tools"));
             if(profile.isRoland() || profile.isPlotter())
                 nativeSample(details,issues,profile,units,i,"cnc-tools",empty ? null : tool.geometry().getCoordinate());
@@ -174,7 +174,7 @@ final class CncPreflight {
                     value(profile.isRoland() ? I18n.text("ui.f4981419d2de") : I18n.text("ui.454b2dde1174"), number(-p.effectiveDepth()) + " " + unit(image.units()) + " (Cut Z − Offset Z)", id, "drill-cut-z"),
                     value("Offset Z", number(p.offsetZ()), id, "drill-offset-z"),
                     value("Passes", passes(p.effectiveDepth(), p.multiDepth(), p.depthPerPass(),p.zPolicy()), id, "drill-multi-depth"),
-                    value("Dwell", p.dwell() ? number(p.dwellSeconds()) + " s" : I18n.text("ui.f47dfde9cb6f"), id, "drill-dwell-time"),
+                    value(UiTerms.t("Dwell"), p.dwell() ? number(p.dwellSeconds()) + " s" : I18n.text("ui.f47dfde9cb6f"), id, "drill-dwell-time"),
                     value(I18n.text("ui.4780e976f1d7"), p.slots().enabled() ? I18n.text("ui.b6ca28948c16") : I18n.text("ui.77b8ef9a718c"), id, "drill-slots"),
                     value(I18n.text("ui.d4b99375c542"), number(p.slots().overlapPercent()) + "% / "
                             + (p.slots().addLastHole() ? I18n.text("ui.5fc7e20f01a4") : I18n.text("ui.f47dfde9cb6f")), id, "drill-slot-overlap")));

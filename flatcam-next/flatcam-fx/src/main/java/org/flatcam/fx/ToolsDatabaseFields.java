@@ -19,6 +19,11 @@ final class ToolsDatabaseFields {
     record Choice(String label, Object value) { @Override public String toString() { return label; } }
     record Field(Group group, String key, String label, boolean root, Object fallback,
                  double min, double max, boolean integer, List<Choice> choices) {
+        Field {
+            // Glossary rule A: translated captions; keys and saved choice values are unchanged.
+            label = UiTerms.t(label);
+            choices = choices.stream().map(c -> new Choice(UiTerms.t(c.label()), c.value())).toList();
+        }
         Object parse(String text) {
             if (fallback instanceof String) return text;
             try {
@@ -92,7 +97,7 @@ final class ToolsDatabaseFields {
         percent(Group.DRILLING, "tools_drill_drill_overlap", "Overlap (%)", 0), flag(Group.DRILLING, "tools_drill_last_drill", "Last Drill", true),
         integer(Group.ISOLATION, "tools_iso_passes", "Passes", 1, 1), percent(Group.ISOLATION, "tools_iso_overlap", "Overlap (%)", 10),
         labeled(Group.ISOLATION, "tools_iso_milling_type", "Milling Type", "cl", "cl", "Climb", "cv", "Conventional"),
-        flag(Group.ISOLATION, "tools_iso_follow", "Follow", false), labeled(Group.ISOLATION, "tools_iso_isotype", "Isolation Type", "full", "full", "Both", "ext", "Exterior", "int", "Interior"),
+        flag(Group.ISOLATION, "tools_iso_follow", "Follow", false), labeled(Group.ISOLATION, "tools_iso_isotype", "Isolation Type", "full", "full", "Full", "ext", "Exterior", "int", "Interior"),
         percent(Group.PAINT, "tools_paint_overlap", "Overlap (%)", 20), n(Group.PAINT, "tools_paint_offset", "Offset", 0, -1e9),
         indexed(Group.PAINT, "tools_paint_method", "Method", 0, "Standard", "Seed", "Lines", "Laser_lines", "Combo"),
         flag(Group.PAINT, "tools_paint_connect", "Connect", true), flag(Group.PAINT, "tools_paint_contour", "Contour", true),

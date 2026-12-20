@@ -162,6 +162,9 @@ final class PanelTooltips {
     }
 
     private static void applyUnlessAuthored(Node node, String title, String text) {
+        // Glossary rule A: show the English original next to a translated CNC term.
+        String original = UiTerms.original(title);
+        if (original != null) title = title.replaceFirst(":$", "") + " (" + original.replaceFirst(":$", "") + ")";
         if (node instanceof Control control && control.getTooltip() != null) {
             if (node instanceof Labeled label && control.getTooltip().getText().equals(label.getText()) && !text.equals(label.getText())) {
                 ToolDescriptions.apply(node, title, text);

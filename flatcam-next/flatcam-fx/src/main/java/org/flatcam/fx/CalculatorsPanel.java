@@ -93,7 +93,7 @@ final class CalculatorsPanel {
         grid.setVgap(6);
         grid.addRow(0, new Label(I18n.text("ui.65f30943b58c")), tipDiaField);
         grid.addRow(1, new Label("Tip Angle:"), tipAngleField);
-        grid.addRow(2, new Label("Cut Z:"), cutDepthField);
+        grid.addRow(2, new Label(UiTerms.t("Cut Z:")), cutDepthField);
         grid.addRow(3, new Label(I18n.text("ui.4c6e267a7370")), toolDiaField);
 
         Button calculateButton = new Button("Calculate");

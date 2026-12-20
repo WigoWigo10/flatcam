@@ -37,8 +37,8 @@ class CncPreflightTest {
                     List.of(new ToolGeometry(.4,path())),p,Map.of(),profile,Map.of()));
             var tool=report.tools().getFirst();
             assertTrue(tool.power().contains(profile == GCodePreprocessor.MARLIN_LASER_FAN_PIN ? "PWM (1–255)" : "S (laser)"));
-            assertTrue(tool.details().stream().anyMatch(v->v.label().equals("Dwell") && v.text().contains("Não aplicado")));
-            assertTrue(tool.details().stream().anyMatch(v->v.label().equals("Extra Cut") && v.text().contains("Não suportado")));
+            assertTrue(tool.details().stream().anyMatch(v->v.label().equals(UiTerms.t("Dwell")) && v.text().contains("Não aplicado")));
+            assertTrue(tool.details().stream().anyMatch(v->v.label().equals(UiTerms.t("Extra Cut")) && v.text().contains("Não suportado")));
             assertTrue(report.common().stream().anyMatch(v->v.label().equals("Z final (laser desligado)") && v.text().equals("3 mm")));
             assertTrue(report.issues().stream().anyMatch(i->i.text().contains("não RPM físico")));
             assertTrue(report.issues().stream().anyMatch(i->i.text().contains(profile.usesRapidFeed() ? "M400" : "$32")));
@@ -165,7 +165,7 @@ class CncPreflightTest {
         var spindleOff = new GeometryGCodeParameters(3, .3, true, .1, 100, 0, false, 0, null, 50, true, 1, false, 0);
         var inactive = CncPreflight.geometry("Board", "MM", new GeometryCncToolPanel.Result(List.of(result.tools().getFirst()),
                 spindleOff, Map.of(), result.preprocessor(), Map.of()));
-        assertTrue(inactive.tools().getFirst().details().stream().anyMatch(value -> value.label().equals("Dwell") && value.text().startsWith("Inativo")));
+        assertTrue(inactive.tools().getFirst().details().stream().anyMatch(value -> value.label().equals(UiTerms.t("Dwell")) && value.text().startsWith("Inativo")));
         assertTrue(inactive.issues().stream().anyMatch(issue -> issue.text().contains("RPM zero")&&issue.text().contains("parada final")));
     }
     static DrillGCodeToolPanel.Result drilling() {
