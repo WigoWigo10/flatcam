@@ -653,6 +653,7 @@ public final class NccGenerator {
             safeArea = toScan.transform(safeArea);
         }
         boolean horizontal=settings.lineAngleDegrees() != null || envelope.getWidth() >= envelope.getHeight();
+        var clipper=new ScanLineClipper(safeArea);
         if (horizontal) {
             int row = 0;
             for (double y = envelope.getMaxY() - toolRadius;
@@ -661,7 +662,7 @@ public final class NccGenerator {
                 LineString line = factory.createLineString(new Coordinate[]{
                         new Coordinate(envelope.getMinX(), y), new Coordinate(envelope.getMaxX(), y)});
                 List<LineString> rowLines = new ArrayList<>();
-                collectLines(line.intersection(safeArea), rowLines);
+                collectLines(clipper.clip(line), rowLines);
                 if ((row & 1) == 1) {
                     reverseAll(rowLines);
                 }
@@ -675,7 +676,7 @@ public final class NccGenerator {
                 LineString line = factory.createLineString(new Coordinate[]{
                         new Coordinate(x, envelope.getMaxY()), new Coordinate(x, envelope.getMinY())});
                 List<LineString> columnLines = new ArrayList<>();
-                collectLines(line.intersection(safeArea), columnLines);
+                collectLines(clipper.clip(line), columnLines);
                 if ((column & 1) == 1) {
                     reverseAll(columnLines);
                 }
