@@ -22,21 +22,24 @@ O diretório e o artefato Maven continuam chamados `flatcam-next` por
 compatibilidade interna; esse nome não é mais a marca exibida pelo app.
 
 Para estado detalhado, limitações e próximos passos, leia
-[`CONTEXTO_E_PROGRESSO.md`](CONTEXTO_E_PROGRESSO.md). A arquitetura e estratégia
+[`CONTEXTO_E_PROGRESSO.md`](docs/estado/CONTEXTO_E_PROGRESSO.md). A arquitetura e estratégia
 originais estão em [`../CONTEXTO_FLATCAM_FX.md`](../CONTEXTO_FLATCAM_FX.md), e o
-inventário de paridade visual/funcional em [`UI_INVENTORY.md`](UI_INVENTORY.md).
+inventário de paridade visual/funcional em [`UI_INVENTORY.md`](docs/interface/UI_INVENTORY.md).
 
 A sequência priorizada para alcançar a paridade, com critérios de conclusão e
-pendências de validação, está em [`PLANO_PARIDADE.md`](PLANO_PARIDADE.md).
+pendências de validação, está em [`PLANO_PARIDADE.md`](PLANO_PARIDADE.md). O
+estado atual de cada pacote de trabalho está em
+[`PENDENCIAS_ATUAIS.md`](PENDENCIAS_ATUAIS.md). Os demais documentos ficam em
+[`docs/`](docs/README.md), organizados por assunto.
 Os critérios e roteiro manual dos fluxos principais estão em
-[`FLUXO_PRINCIPAL.md`](FLUXO_PRINCIPAL.md).
+[`FLUXO_PRINCIPAL.md`](docs/estado/FLUXO_PRINCIPAL.md).
 
 ## Requisitos
 
 - JDK 25 (LTS). Testado com Java 25.0.4 (Oracle) e Temurin 25.0.2; `JAVA_HOME` deve apontar para um JDK 25.
 - Nenhuma instalação global de Maven: use `mvnw`/`mvnw.cmd`.
 - Opcional, no Windows: o `g++` e o `windres` (binutils) do MSYS2 UCRT64 (`pacman -S mingw-w64-ucrt-x86_64-gcc`), para o launcher nativo
-  que pede a GPU de alto desempenho (ver [`NATIVE_GPU.md`](NATIVE_GPU.md)). Sem ele `run.cmd` usa o `javafx:run`.
+  que pede a GPU de alto desempenho (ver [`NATIVE_GPU.md`](docs/plot/NATIVE_GPU.md)). Sem ele `run.cmd` usa o `javafx:run`.
 - Depois de mudar o `JAVA_HOME`, reabra o terminal e o VS Code: eles herdam as variáveis na abertura.
 
 ## Testar
@@ -54,11 +57,11 @@ Em Linux/macOS:
 ```
 
 Para comparar caminhos CAM com as rotinas reais do Python e gerar sobreposições
-HTML/SVG locais, consulte [COMPARACAO_CAM.md](COMPARACAO_CAM.md). O corpus privado
+HTML/SVG locais, consulte [COMPARACAO_CAM.md](docs/cam/COMPARACAO_CAM.md). O corpus privado
 e os relatórios ficam fora do Git; a comparação não substitui teste a seco.
 
 Detalhes da infraestrutura, limpeza de temporários Windows e ressalvas de
-validação: [TESTES.md](TESTES.md).
+validação: [TESTES.md](docs/estado/TESTES.md).
 
 ## Executar
 
@@ -90,7 +93,7 @@ Logs e JFR agora são coletados localmente, em uma pasta por execução. Em
 **Ajuda > Diagnosticos**, abra a pasta da sessão ou solicite uma captura manual.
 No Windows, a raiz padrão é `%LOCALAPPDATA%\FlatCAMFX\diagnostics`.
 Use `--no-diagnostics` para desativar; heap dump é opcional. Veja limites,
-privacidade, detecção de travamentos e probes em [DIAGNOSTICOS.md](DIAGNOSTICOS.md).
+privacidade, detecção de travamentos e probes em [DIAGNOSTICOS.md](docs/interface/DIAGNOSTICOS.md).
 
 ## Módulos
 
@@ -106,7 +109,7 @@ O fluxo implementado inclui Gerber/Excellon, Isolation, Cutout, NCC, Paint, Geom
 (com navegação passo a passo) e salvamento de G-code, além das 24 ferramentas do menu Ferramentas do Python
 (2-Sided, Align Objects, Optimal, Rules Check, Copper Thieving, Calibration, Extract Drills, Panelize, Film, SolderPaste, Subtract, QRCode, Fiducials, Punch Gerber,
 Invert Gerber, Corner Markers, Etch Compensation e outras). Todas estão portadas. O Plot Area desenha geometrias com centenas de milhares de traços por um LOD de densidade assíncrono
-(ver [`PLOT_PERFORMANCE.md`](PLOT_PERFORMANCE.md)). Consulte o documento de contexto para saber exatamente o que
+(ver [`PLOT_PERFORMANCE.md`](docs/plot/PLOT_PERFORMANCE.md)). Consulte o documento de contexto para saber exatamente o que
 ainda não tem paridade com o Python.
 
 Dependências de execução além do JavaFX: JTS (geometria), `org.json` e ZXing `core` (só o QRCode Tool).

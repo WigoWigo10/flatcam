@@ -30,7 +30,7 @@ try {
     if ($LegacyCompatible -and -not $Python) {
         $Python = Join-Path $comparisonRoot 'target/oracle-py311/Scripts/python.exe'
         if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
-            throw 'Prepare target/oracle-py311 conforme COMPARACAO_CAM.md, ou informe -Python compativel. O runner nao instala dependencias.'
+            throw 'Prepare target/oracle-py311 conforme docs/cam/COMPARACAO_CAM.md, ou informe -Python compativel. O runner nao instala dependencias.'
         }
     }
     if (-not $Python) { $Python = $env:FLATCAM_PROFILE_PYTHON }

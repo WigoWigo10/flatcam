@@ -119,7 +119,7 @@ try {
     Copy-Item -LiteralPath 'CHANGELOG.md' -Destination $image
     $versionNotes = New-Item -ItemType Directory -Path (Join-Path $image 'release')
     Get-ChildItem -LiteralPath 'release' -File -Filter 'BETA-*.md' | Copy-Item -Destination $versionNotes.FullName
-    Copy-Item -LiteralPath 'USER_GUIDE.md' -Destination $image
+    Copy-Item -LiteralPath 'docs\guia\USER_GUIDE.md' -Destination $image
     $manifest=[ordered]@{version=$version;betaRevision=$betaRevision;releaseLabel=$releaseLabel;channel='beta';installerVersion=$installerVersion;sourceCommit=$commit;
         dirty=$dirty;verification=$(if($SkipTests){'NOT_RUN'}else{'PASS'});builtUtc=[DateTime]::UtcNow.ToString('o');runtime='Temurin 25.0.5+8';runtimeSource=$runtimeUrl;
         runtimeArchiveSha256=$runtimeSha;platform='windows-x64';signed=$false}

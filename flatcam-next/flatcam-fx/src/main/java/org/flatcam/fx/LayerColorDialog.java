@@ -13,7 +13,7 @@ import javafx.scene.paint.Color;
 
 /**
  * Fill color for one object's plot - mirrors the legacy app's per-object
- * "Set Color" (UI_INVENTORY.md section 1: fill_color/outline_color/
+ * "Set Color" (docs/interface/UI_INVENTORY.md section 1: fill_color/outline_color/
  * alpha_level on every Gerber/Excellon/Geometry object). The legacy dialog
  * only exposes one color control per object (not a separate outline color),
  * so this mirrors that: the outline is derived from the chosen fill via

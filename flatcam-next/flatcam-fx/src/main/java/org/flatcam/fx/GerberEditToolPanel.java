@@ -30,7 +30,7 @@ import org.flatcam.cam.gerber.edit.TrackBendMode;
 import org.locationtech.jts.operation.buffer.BufferParameters;
 
 /**
- * The Gerber Editor's sidebar panel (CONTEXTO_E_PROGRESSO.md section 9.4,
+ * The Gerber Editor's sidebar panel (docs/estado/CONTEXTO_E_PROGRESSO.md section 9.4,
  * editor): selection, shape operations, undo/redo and Apply/Cancel. The
  * aperture table selects D-codes for drawing and supports standard aperture edits.
  */

@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Visible legacy commands whose implementation is still being ported. The
- * labels/icons follow appGUI/MainGUI.py's toolbars and UI_INVENTORY.md. An
+ * labels/icons follow appGUI/MainGUI.py's toolbars and docs/interface/UI_INVENTORY.md. An
  * identifier is used only to connect the few commands already implemented;
  * the rest deliberately remain disabled in both menu and toolbar.
  */

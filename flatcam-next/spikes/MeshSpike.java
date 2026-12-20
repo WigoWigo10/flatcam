@@ -1,5 +1,5 @@
 // Throwaway feasibility spike (not part of the Maven build): wide strokes as a GPU triangle mesh in a JavaFX SubScene
-// against the Canvas. Results in PLOT_WIDE_STROKE_DENSITY.md. Compile/run with the JavaFX jars on --module-path:
+// against the Canvas. Results in docs/plot/PLOT_WIDE_STROKE_DENSITY.md. Compile/run with the JavaFX jars on --module-path:
 //   java --module-path <javafx jars> --add-modules javafx.controls,javafx.graphics MeshSpike.java <segments> <widthPx> <mesh|meshnoaa|canvas|empty>
 package org.flatcam.fx;
 

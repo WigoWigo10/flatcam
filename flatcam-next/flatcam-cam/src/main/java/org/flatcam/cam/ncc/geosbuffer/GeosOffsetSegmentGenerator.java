@@ -28,7 +28,7 @@ import org.locationtech.jts.geom.PrecisionModel;
  * Forked from JTS 1.20.0's {@code OffsetSegmentGenerator} (EPL-2.0/EDL-1.0,
  * same license as the {@code jts-core} dependency this project already
  * uses) to match GEOS 3.10.3's buffer offset-curve generation instead -
- * see {@code INVESTIGACAO_CAM.md} for the measurements that traced NCC/Paint
+ * see {@code docs/cam/INVESTIGACAO_CAM.md} for the measurements that traced NCC/Paint
  * Standard's divergence from the legacy Python/Shapely/GEOS toolchain here.
  * The only behavioural change from upstream JTS is in
  * {@link #addOutsideTurn}: GEOS uses a tighter near-parallel-segment

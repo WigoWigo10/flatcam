@@ -4,8 +4,9 @@ Atualizado em **2026-10-05**. Base inicial: revisão `91d3ce50` do FX e o checko
 Python deste repositório. Este documento registra a sequência futura e as
 entregas explicitamente verificadas; não declara todas as etapas concluídas.
 
-**Inventário atual (18/11/2026):** ver
-[PENDENCIAS_ATUAIS_20261118.md](PENDENCIAS_ATUAIS_20261118.md). Este plano conserva
+**Inventário atual (20/12/2026):** ver
+[PENDENCIAS_ATUAIS.md](PENDENCIAS_ATUAIS.md). Os critérios detalhados de cada
+pacote estão no [mapa de 18/11](docs/estado/PENDENCIAS_ATUAIS_20261118.md). Este plano conserva
 o histórico; itens antigos de "próximo passo" podem já ter sido entregues.
 
 ## Objetivo e escopo
@@ -13,7 +14,7 @@ o histórico; itens antigos de "próximo passo" podem já ter sido entregues.
 Incremento 2026-10-07: Panelize recebeu prévia no estilo 2-Sided e conjunto
 multicamadas com referência/layout comum, preservando furos, slots, IDs e tools.
 São 32 regressões novas, incluindo cores por categoria/tema, sem declarar paridade total. Uso, guards, diferenças
-deliberadas e roteiro manual pendente estão em [PANELIZE.md](PANELIZE.md).
+deliberadas e roteiro manual pendente estão em [PANELIZE.md](docs/cam/PANELIZE.md).
 Não implementa `panelize` Tcl nem corrige origens originalmente desalinhadas.
 
 Consolidar primeiro o fluxo normal **Gerber/Excellon → Geometry → CNC Job →
@@ -46,8 +47,8 @@ devem ser documentadas, não removidas apenas para imitar o legado.
   Isso verifica inicialização/renderização básica, não fluidez em placas
   grandes ou desempenho dos cálculos CAM.
 
-Detalhes e ressalvas: [estado do projeto](CONTEXTO_E_PROGRESSO.md),
-[comparação CAM](COMPARACAO_CAM.md) e [inventário de UI](UI_INVENTORY.md).
+Detalhes e ressalvas: [estado do projeto](docs/estado/CONTEXTO_E_PROGRESSO.md),
+[comparação CAM](docs/cam/COMPARACAO_CAM.md) e [inventário de UI](docs/interface/UI_INVENTORY.md).
 
 ## Sequência de implementação
 
@@ -68,7 +69,7 @@ via BOM e Surefire 3.5.4; repetição limitada para diretórios Windows já vazi
 sem ocultar falhas persistentes. Três execuções finais da suíte normal passaram
 com limpeza ativa: 807 registrados, 796 aprovados, 11 opcionais ignorados.
 Os 20 testes novos incluem controles de arquivo bloqueado e junctions.
-Detalhes em [TESTES.md](TESTES.md). A causa exata da falha histórica e a
+Detalhes em [TESTES.md](docs/estado/TESTES.md). A causa exata da falha histórica e a
 validação em outros sistemas continuam abertas; os casos CAM divergentes não
 foram reclassificados nem alterados nesta entrega.
 
@@ -106,7 +107,7 @@ resolve é a própria instabilidade da FX (a mesma entrada, com ruído de ponto
 flutuante típico de decodificação independente, não move mais o ponto por
 ordens de grandeza). Documentado como diferença deliberada, não paridade.
 Nenhuma outra etapa foi avançada. Detalhes, testes e limites em
-[INVESTIGACAO_CAM.md](INVESTIGACAO_CAM.md).
+[INVESTIGACAO_CAM.md](docs/cam/INVESTIGACAO_CAM.md).
 
 ### 3. Ampliar a validação e completar opções CAM
 
@@ -120,7 +121,7 @@ pontes de fixação, regiões não alcançadas e associação dos parâmetros po
 ferramenta. Conferir também o fluxo visual dos painéis. Preservar as recusas
 de geração quando um padrão Cutout perde pontes solicitadas.
 
-Referências: [comparação CAM](COMPARACAO_CAM.md) e [Cutout](CUTOUT.md).
+Referências: [comparação CAM](docs/cam/COMPARACAO_CAM.md) e [Cutout](docs/cam/CUTOUT.md).
 
 **Entregas em 2026-10-03:**
 
@@ -129,7 +130,7 @@ Referências: [comparação CAM](COMPARACAO_CAM.md) e [Cutout](CUTOUT.md).
   raio quando a margem é negativa, aprofundando o corte para dentro do
   contorno em vez de encolher a compensação. Corrigido em
   `CutoutGenerator.signedOffset` (contorno e M-Bites Free-form); dois testes
-  de regressão fixam o deslocamento esperado. Ver [Cutout](CUTOUT.md).
+  de regressão fixam o deslocamento esperado. Ver [Cutout](docs/cam/CUTOUT.md).
 - Isolation com Rest Machining não tinha o equivalente do checkbox "Forced
   Rest" do Python (`tools_iso_force`, marcado por padrão): quando uma
   ferramenta funde um furo com o contorno já na primeira passada de um
@@ -205,8 +206,8 @@ finais, incluindo combinações incompatíveis. Testar prévia e limites de
 tamanho sem retirar proteções. Parser de G-code e desenho XY não comprovam
 segurança física; teste a seco na máquina exige validação própria.
 
-Referências: [Geometry/CNC](GEOMETRY_CNC.md),
-[exclusões CNC](CNC_EXCLUSIONS.md) e [pós-processadores](PREPROCESSADORES.md).
+Referências: [Geometry/CNC](docs/cnc/GEOMETRY_CNC.md),
+[exclusões CNC](docs/cnc/CNC_EXCLUSIONS.md) e [pós-processadores](docs/cnc/PREPROCESSADORES.md).
 
 **Incremento Drilling em 2026-10-06:** prioridade solicitada pelo usuário,
 antecipando novas exportações Tcl. Áreas de exclusão com editor compartilhado
@@ -216,7 +217,7 @@ inteiros, retornos, trocas e estacionamento. Persistência nativa e recusa de
 em worker cancelável, contagem de trabalho para progresso, publicação por
 temporário e validação de origem/projeto/defaults. Áreas são por objeto, não
 globais como no Python; reabrem após geração/salvamento. Perfis incompatíveis
-recusam áreas ativas. Detalhes e limites em [CNC_EXCLUSIONS.md](CNC_EXCLUSIONS.md).
+recusam áreas ativas. Detalhes e limites em [CNC_EXCLUSIONS.md](docs/cnc/CNC_EXCLUSIONS.md).
 Validação manual dos desenhos/cliques e teste físico CNC permanecem necessários;
 isso não conclui as demais opções avançadas de Drilling ou toda esta etapa.
 39 regressões adicionais e capturas nos quatro temas; `mvnw.cmd -q verify`:
@@ -249,7 +250,7 @@ serialização.
 devem produzir aviso ou recusa explícita conforme o risco. Manter o arquivo
 original intacto nos ensaios e testar os formatos FX e legado.
 
-Referência: [compatibilidade FlatPrj](COMPATIBILIDADE_FLATPRJ.md).
+Referência: [compatibilidade FlatPrj](docs/importacao/COMPATIBILIDADE_FLATPRJ.md).
 
 ### 6. Fechar lacunas dos editores e da UI/UX
 
@@ -329,10 +330,10 @@ Levantamento: 27 entradas `plannedItem`/botões sem ação. Fechados nesta séri
   Projeto Como (Ctrl+Shift+S). Salvar Projeto (Ctrl+S) agora grava direto no
   `.fcnproj` atual, como `on_file_saveproject`; `.FlatPrj` importado ou projeto sem
   arquivo continuam perguntando o destino. Duas regressões FX. Ver
-  [PROJETO_NAO_SALVO.md](PROJETO_NAO_SALVO.md).
+  [PROJETO_NAO_SALVO.md](docs/importacao/PROJETO_NAO_SALVO.md).
 
 - Arquivo > Scripting: Novo, Abrir e Executar Script (também na toolbar Shell), com
-  editor Tcl em aba e execução pelo Terminal. Ver [TERMINAL_TCL.md](TERMINAL_TCL.md).
+  editor Tcl em aba e execução pelo Terminal. Ver [TERMINAL_TCL.md](docs/interface/TERMINAL_TCL.md).
 
 - Editar > Definir Origem (clique no Plot com snap; atalho O), Mover para Origem
   (canto inferior esquerdo da seleção; Shift+O) e Ir para Localização (X,Y absoluto
@@ -393,7 +394,7 @@ opt-in; nada é enviado e sessões antigas não são apagadas automaticamente.
 Dezenove regressões novas; install completo: 1003 registrados, 991 aprovados,
 12 opcionais ignorados, zero falhas/erros. Isso acrescenta observabilidade,
 não paridade CAM nem garantia contra crash. Menu/overhead com projeto real
-continuam manuais; não foi induzido crash fatal/OOME. [Guia](DIAGNOSTICOS.md).
+continuam manuais; não foi induzido crash fatal/OOME. [Guia](docs/interface/DIAGNOSTICOS.md).
 
 Inventariar preferências globais, defaults por ferramenta, persistência e
 menus parciais. Depois, definir o escopo de scripts/CLI e a compatibilidade
@@ -518,7 +519,7 @@ o checkout Python, inclusive a convenção dos eixos de mirror; eixos omitidos
 de scale permanecem em 1, não zero, e mirror sem referência usa (0,0), diferenças
 deliberadas. Pontos não usam eval; CNC Job/valores não finitos são recusados.
 Há ajuda por comando e 22 regressões adicionais de argumentos e host real.
-Limites, roteiros e pendências: [TERMINAL_TCL.md](TERMINAL_TCL.md).
+Limites, roteiros e pendências: [TERMINAL_TCL.md](docs/interface/TERMINAL_TCL.md).
 
 Próximo incremento: `save_project`, controle de plot/seleção e outros comandos
 Tcl restantes. O dialeto continua reduzido; não declarar paridade Tcl completa.
@@ -531,7 +532,7 @@ substituir o destino. Não altera preferências nem os arquivos de origem.
 `set_active` preserva a seleção aditiva do Python. Corrigida a visibilidade
 incorreta de CNC Jobs com uma subcamada ausente e sincronizado o checkbox Plot.
 Limites, proteção de arquivos, referências Python e roteiro em
-[TERMINAL_TCL.md](TERMINAL_TCL.md). Continua sem Tcl completo nem nova paridade
+[TERMINAL_TCL.md](docs/interface/TERMINAL_TCL.md). Continua sem Tcl completo nem nova paridade
 dos algoritmos CAM. Próxima fatia sugerida: `rotate` e joins pelo Terminal.
 
 23 regressões adicionais; `mvnw.cmd -q install`: **1110 registrados, 1098
@@ -560,7 +561,7 @@ ferramentas separadas/perfis/V-Tip e remapeia parâmetros; Excellon funde diâme
 a quatro casas e remapeia IDs de furos/slots/defaults/seleção Drilling.
 Recusas explícitas para unidades/tipos/estados incompatíveis, conflitos de
 parâmetros comuns ou seleção que uma fusão ampliaria. Menus de Join inalterados.
-Diferenças frente aos merges Python e roteiro em [TERMINAL_TCL.md](TERMINAL_TCL.md).
+Diferenças frente aos merges Python e roteiro em [TERMINAL_TCL.md](docs/interface/TERMINAL_TCL.md).
 Próxima fatia sugerida: exportações Gerber/Excellon/SVG pelo Terminal, reutilizando
 os writers existentes; subtract/panelize e preferências Tcl continuam pendentes.
 22 regressões adicionais; `mvnw.cmd -q install`: **1139 registrados, 1127
@@ -578,7 +579,7 @@ arredondamento seguem a precisão do formato; não é geração de G-code.
 Worker, temporário ASCII, revalidação de origem/projeto/editores/operação/formato
 e cancelamento antes de publicar. Serialização/escrita não interrompidas no meio;
 checagem FX e rename não formam transação única. Menus/writer CAM inalterados.
-Roteiro e diferenças: [TERMINAL_TCL.md](TERMINAL_TCL.md).
+Roteiro e diferenças: [TERMINAL_TCL.md](docs/interface/TERMINAL_TCL.md).
 
 14 regressões adicionais; `mvnw.cmd -q install`: **1153 registrados, 1141
 aprovados, 12 opcionais ignorados**, zero falhas/erros. Fixtures próprios,
@@ -595,7 +596,7 @@ Gerber usa o formato FX e regiões resolvidas, sem macros/aperturas originais.
 SVG cobre os quatro tipos, preserva unidades e coordenadas, oferece fator de
 traço e analisa o código CNC atual; não copia cores/filtros de visibilidade do Plot.
 Erros/cancelamento antes da publicação preservam o destino; cancelar depois
-não desfaz o arquivo. Roteiro e diferenças: [TERMINAL_TCL.md](TERMINAL_TCL.md).
+não desfaz o arquivo. Roteiro e diferenças: [TERMINAL_TCL.md](docs/interface/TERMINAL_TCL.md).
 
 24 regressões adicionais, `mvnw.cmd -q verify`: **1291 registrados, 1279 aprovados,
 12 opcionais ignorados**, zero falhas/erros. Fixtures próprios, sem modificar
@@ -618,7 +619,7 @@ Validação manual/diferencial com projetos reais continua pendente. O teste
 integrado não exercita geração CNC pelo painel/FileChooser. Próxima fatia:
 gravação/publicação segura de Geometry → CNC pela UI (destino temporário, prévia,
 origem/projeto/defaults e cancelamento), seguida de Drilling avançado/persistência.
-Roteiro e critérios: [FLUXO_PRINCIPAL.md](FLUXO_PRINCIPAL.md). Não é 100% de paridade.
+Roteiro e critérios: [FLUXO_PRINCIPAL.md](docs/estado/FLUXO_PRINCIPAL.md). Não é 100% de paridade.
 `mvnw.cmd -q verify`: **1340 registrados, 1328 aprovados, 12 opcionais ignorados**,
 zero falhas/erros, limpeza normal; probes D3D/Intel Arc e software aprovados.
 
@@ -631,9 +632,9 @@ e renderização; usar a GPU dedicada não acelera automaticamente operações J
 Otimizações devem preservar precisão, cancelamento e responsividade. Uma nova
 arquitetura GPU/nativa depende de gargalos medidos e de comparação com a
 solução atual; não é pré-requisito para corrigir paridade funcional.
-Referências: [desempenho do plot](PLOT_PERFORMANCE.md),
-[launcher/GPU](NATIVE_GPU.md) e
-[arquitetura futura](ARQUITETURA_RENDERIZACAO_FUTURA.md).
+Referências: [desempenho do plot](docs/plot/PLOT_PERFORMANCE.md),
+[launcher/GPU](docs/plot/NATIVE_GPU.md) e
+[arquitetura futura](docs/plot/ARQUITETURA_RENDERIZACAO_FUTURA.md).
 
 ## Entregas e acompanhamento
 

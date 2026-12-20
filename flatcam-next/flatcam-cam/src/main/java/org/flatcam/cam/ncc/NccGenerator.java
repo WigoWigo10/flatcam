@@ -501,7 +501,7 @@ public final class NccGenerator {
     /**
      * Preserve small notches/necks when computing the cutter-center keep-in area, with GEOS 3.10.3's
      * buffer rules instead of JTS's own - see {@link GeosBufferOp}'s package for why and how, and
-     * INVESTIGACAO_CAM.md for the measurements. The GEOS-faithful input simplifier (left at its
+     * docs/cam/INVESTIGACAO_CAM.md for the measurements. The GEOS-faithful input simplifier (left at its
      * default tolerance here, unlike stock JTS buffering below) is what actually protects small
      * notches; it is not a separate "simplification off" workaround layered on top.
      */
@@ -546,7 +546,7 @@ public final class NccGenerator {
      *
      * <p>Each erosion pass uses {@link GeosBufferOp}, a local port of JTS's buffer algorithm
      * aligned to GEOS 3.10.3's offset-curve and input-simplification rules instead of JTS's own
-     * (see that package's class docs and INVESTIGACAO_CAM.md). Successive JTS/GEOS erosions of the
+     * (see that package's class docs and docs/cam/INVESTIGACAO_CAM.md). Successive JTS/GEOS erosions of the
      * same real board copper disagreed by as much as ~0.021 mm by the time Rest Machining's later,
      * smaller tools ran; on the public synthetic fixtures this port's own output matches a real GEOS
      * 3.10.3/3.13.1 oracle to within floating-point noise (~1e-14 mm), at every resolution and pass
@@ -585,7 +585,7 @@ public final class NccGenerator {
      *
      * <p>STABLE preserves the FX's {@link StableInteriorPoint} policy. PYTHON explicitly
      * selects the legacy representative-point scan line (shared by JTS/GEOS), whose
-     * discontinuities are documented in INVESTIGACAO_CAM.md. No source rounding is applied.
+     * discontinuities are documented in docs/cam/INVESTIGACAO_CAM.md. No source rounding is applied.
      */
     private static List<LineString> seedPaths(Polygon polygon, double toolDiameter, NccToolSettings settings,
                                                CancellationToken cancellation) {

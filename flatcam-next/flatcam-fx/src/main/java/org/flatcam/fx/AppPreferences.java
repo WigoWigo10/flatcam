@@ -11,7 +11,7 @@ import java.util.prefs.Preferences;
  * selected theme, window size, split-pane divider positions, plot status-bar controls, and the last
  * folder used to open a Gerber/Excellon file. Not a general settings/preferences
  * system - the real one (per-object options, import/export, factory
- * defaults - see UI_INVENTORY.md section 4) is much bigger scope and
+ * defaults - see docs/interface/UI_INVENTORY.md section 4) is much bigger scope and
  * belongs to a later phase; this is only what Fase 1's shell itself needs
  * to remember about its own layout.
  *

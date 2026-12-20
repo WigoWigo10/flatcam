@@ -40,7 +40,7 @@ try {
     }
     if (-not $Python) { $Python = Join-Path $comparisonRoot 'target/oracle-py311/Scripts/python.exe' }
     if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
-        throw 'Informe -Python ou prepare target/oracle-py311 conforme COMPARACAO_CAM.md. Nao sao instaladas dependencias.'
+        throw 'Informe -Python ou prepare target/oracle-py311 conforme docs/cam/COMPARACAO_CAM.md. Nao sao instaladas dependencias.'
     }
     $Python = (Resolve-Path -LiteralPath $Python).Path
     if ($DependencyPath) { $DependencyPath = (Resolve-Path -LiteralPath $DependencyPath).Path }

@@ -22,7 +22,7 @@ import org.locationtech.jts.geom.Polygon;
  * Runs one Gerber Editor session against the main window: owns the
  * {@link GerberEditSession}, its sidebar panel, its two plot layers and the
  * canvas selection handler, so none of that state lives in MainWindow
- * (CONTEXTO_E_PROGRESSO.md section 7 asks the editor not to grow that class).
+ * (docs/estado/CONTEXTO_E_PROGRESSO.md section 7 asks the editor not to grow that class).
  *
  * <p>Ported from AppGerberEditor.py: edit_fcgerber() hides the source object
  * and plots the editor's own shapes instead; plot_all() draws each dark shape

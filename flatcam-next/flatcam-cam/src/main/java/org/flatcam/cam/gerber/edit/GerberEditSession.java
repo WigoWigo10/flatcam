@@ -29,7 +29,7 @@ import org.locationtech.jts.operation.overlayng.OverlayNGRobust;
 
 /**
  * An open editing session for one Gerber object - the Gerber Editor's
- * session lifecycle (CONTEXTO_E_PROGRESSO.md section 9.4, slice 1) plus
+ * session lifecycle (docs/estado/CONTEXTO_E_PROGRESSO.md section 9.4, slice 1) plus
  * shape selection/hit-testing (slice 2), ported from AppGerberEditor.py's
  * edit_fcgerber()/update_fcgerber()/deactivate_grb_editor() and
  * SelectEditorGrb/draw_selection_area_handler().

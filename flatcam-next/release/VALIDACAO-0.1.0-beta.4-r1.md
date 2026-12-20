@@ -46,7 +46,7 @@ pacote e preferências em memória; não são aceitação visual manual.
 Geração e validação desta candidata passaram na primeira rodada, sem falhas.
 A primeira compilação do teste durante a implementação chamou uma API de
 Plot inexistente; foi corrigida para inspecionar a camada real. O log inicial
-foi preservado, conforme [registro da implementação](../EXCELLON_DIAMETER_TABLE_20261101.md).
+foi preservado, conforme [registro da implementação](../docs/importacao/EXCELLON_DIAMETER_TABLE_20261101.md).
 
 ## Entrega em Downloads
 

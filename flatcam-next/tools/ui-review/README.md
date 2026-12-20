@@ -38,4 +38,4 @@ o projeto original. `short-lz.drl` é uma entrada sintética IN,LZ com máscara
 O FX usa classes do build atual e dependências sincronizadas por build-native.
 Inclui o contorno de runtime documentado em ../../JVM_STRING_SEARCH.md.
 Os launchers locais servem exclusivamente à revisão; não alteram a instalação.
-Resultado e lacunas desta rodada: [UI_PARITY_REVIEW.md](../../UI_PARITY_REVIEW.md).
+Resultado e lacunas desta rodada: [UI_PARITY_REVIEW.md](../../docs/interface/UI_PARITY_REVIEW.md).

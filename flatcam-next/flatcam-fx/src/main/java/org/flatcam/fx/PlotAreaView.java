@@ -37,14 +37,14 @@ import org.locationtech.jts.geom.Polygon;
  * decision (CONTEXTO_FLATCAM_FX.md, secao 11.4) is still open; this only
  * proves the interaction model (drag to pan, scroll to zoom, adaptive grid,
  * rulers, origin crosshair, X/Y/Dx/Dy readout - matching appGUI/MainGUI.py's
- * Plot Area, UI_INVENTORY.md section 1) works before committing to a
+ * Plot Area, docs/interface/UI_INVENTORY.md section 1) works before committing to a
  * rendering technology for scale.
  *
  * <p>Holds an ordered stack of named layers (one per opened Gerber/Excellon/
  * isolation result, keyed by whatever the caller wants - MainWindow uses the
  * project tree's TreeItem) instead of a single geometry, so multiple objects
  * show at once - matching the legacy app's project tree, where every object
- * has its own plot rather than one replacing another (UI_INVENTORY.md
+ * has its own plot rather than one replacing another (docs/interface/UI_INVENTORY.md
  * section 1's "Enable/Disable Plot" and "Set Color" per-object actions).
  * Draw order follows insertion order (a LinkedHashMap) - no explicit
  * z-ordering control yet.

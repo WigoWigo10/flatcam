@@ -164,7 +164,7 @@ import org.locationtech.jts.operation.overlayng.OverlayNGRobust;
 
 /**
  * Shell shape taken from the legacy app, not from CONTEXTO_FLATCAM_FX.md's
- * secao 6 sketch - see UI_INVENTORY.md. FlatCAM/PyQt5 barely opens separate
+ * secao 6 sketch - see docs/interface/UI_INVENTORY.md. FlatCAM/PyQt5 barely opens separate
  * windows: a left tab strip alternates Project/Properties/Tool in the same
  * space, and a center tab strip has a non-closable "Plot Area" (viewport)
  * plus auxiliary tabs (Preferences, Tools Database, editors, ...) opened on
@@ -2467,7 +2467,7 @@ final class MainWindow implements TclFlatcamHost {
     }
 
     /**
-     * Project / Properties / Tool sharing one tab strip - see UI_INVENTORY.md
+     * Project / Properties / Tool sharing one tab strip - see docs/interface/UI_INVENTORY.md
      * section 1 (appGUI/MainGUI.py's self.notebook - project_tab/
      * properties_tab/tool_tab). The Tool tab is where a running tool's own
      * form lives (see {@link #openToolPanel}) - appTools/ToolIsolation.py

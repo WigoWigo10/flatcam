@@ -14,7 +14,7 @@ import org.locationtech.jts.operation.buffer.BufferParameters;
 
 /**
  * Regression anchor for the GEOS 3.10.3 compatibility fork - see this package's class docs
- * and {@code INVESTIGACAO_CAM.md} for the full causal story (NCC/Paint Standard's erosion
+ * and {@code docs/cam/INVESTIGACAO_CAM.md} for the full causal story (NCC/Paint Standard's erosion
  * disagreeing with the legacy Python/Shapely/GEOS toolchain by as much as ~0.021 mm on a
  * real board). The golden value in {@link #erosionMatchesAGeosOracleOnThePublicFixture} was
  * captured from an actual GEOS run (3.10.3 and 3.13.1, same result) on this exact input via

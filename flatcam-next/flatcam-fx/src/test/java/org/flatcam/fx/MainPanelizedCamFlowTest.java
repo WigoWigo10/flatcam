@@ -144,7 +144,7 @@ class MainPanelizedCamFlowTest {
     }
     private Path safeOutput(Path requested) throws Exception {
         Path reactor = Path.of(System.getProperty("user.dir")).toAbsolutePath();
-        while (reactor != null && !Files.isRegularFile(reactor.resolve("CONTEXTO_E_PROGRESSO.md"))) reactor = reactor.getParent();
+        while (reactor != null && !(Files.isRegularFile(reactor.resolve("mvnw")) && Files.isDirectory(reactor.resolve("flatcam-fx")))) reactor = reactor.getParent();
         assertNotNull(reactor, "Cannot identify the FlatCAM FX reactor");
         Path root = reactor.resolve("target").toRealPath();
         Path path = requested.toAbsolutePath().normalize();

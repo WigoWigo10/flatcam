@@ -27,7 +27,7 @@ import org.locationtech.jts.geom.Polygon;
  * then the midpoint of that scan-line's widest interior crossing - a choice that is a
  * discontinuous function of the input: a vertex moving by 1e-12 across the centre threshold
  * can swap which vertex bounds the scan-line and move the resulting point by orders of
- * magnitude more than the perturbation (reproduced in isolation in INVESTIGACAO_CAM.md, and
+ * magnitude more than the perturbation (reproduced in isolation in docs/cam/INVESTIGACAO_CAM.md, and
  * observed on a real board's independently-decoded Gerber, where it shifted the Seed point -
  * and so Seed's whole ring pattern - by over 0.4mm with no deliberate change on either side).
  * Fixing NCC/Paint Standard and Lines's buffer kernel did not fix this; a different, explicitly
