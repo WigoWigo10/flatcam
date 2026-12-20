@@ -100,7 +100,7 @@ Legenda: **Concluído** · **Em andamento** (houve entrega parcial desde 18/11) 
 | UX-01 · P1 | Clareza da seleção de ferramentas no Rest | Aberto | |
 | UX-02 · P2 | Guia das ferramentas secundárias | Aberto | O guia ainda não descreve grupos CNC nem a seleção de bicos |
 | UX-03 · P2 | Traduções e mensagens dinâmicas | Aberto | A Beta 11 adicionou 20 mensagens em cada idioma, sem revisão nativa |
-| UX-04 · P2 | Layouts, tabelas, tooltips e diálogos | Aberto | |
+| UX-04 · P2 | Layouts, tabelas, tooltips e diálogos | Em andamento | Auditoria de capturas em 20/12: 7 defeitos P1, 11 ajustes P2 e uma decisão de idioma. Ver [AUDITORIA_VISUAL_20261220.md](docs/interface/AUDITORIA_VISUAL_20261220.md) |
 
 ### Plot e renderização
 
@@ -129,7 +129,7 @@ Legenda: **Concluído** · **Em andamento** (houve entrega parcial desde 18/11) 
 | FUT-04 · P3 | Importação direta de KiCad/Eagle/EasyEDA | Aberto | |
 | FUT-05 · P3 | Novo esquema de projetos Evo | Aberto | |
 
-**Totais:** 2 concluídos, 5 em andamento, 2 aguardando terceiros, 33 abertos.
+**Totais:** 2 concluídos, 6 em andamento, 2 aguardando terceiros, 32 abertos.
 
 ## Limites desta atualização
 
