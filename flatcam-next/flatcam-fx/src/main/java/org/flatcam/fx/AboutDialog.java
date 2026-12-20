@@ -86,6 +86,19 @@ final class AboutDialog extends Dialog<Void> {
         var flagLicense = new javafx.scene.control.TitledPane("Circle Flags — MIT", flagNotices);
         flagLicense.setId("about-flag-license-pane");
         flagLicense.setExpanded(false); license.getChildren().add(flagLicense);
+        // The notices used to open squeezed to one line under the growing LICENSE text: the open section
+        // now takes the free height, one at a time, and every text box keeps a readable minimum.
+        licenseText.setMinHeight(72); editorNotices.setMinHeight(120); flagNotices.setMinHeight(120);
+        for (var notice : List.of(editorLicenses, flagLicense)) {
+            notice.expandedProperty().addListener((obs, was, open) -> {
+                if (open) for (var other : List.of(editorLicenses, flagLicense)) if (other != notice) other.setExpanded(false);
+                boolean anyOpen = editorLicenses.isExpanded() || flagLicense.isExpanded();
+                VBox.setVgrow(licenseText, anyOpen ? Priority.NEVER : Priority.ALWAYS);
+                licenseText.setPrefRowCount(anyOpen ? 4 : 10);
+                VBox.setVgrow(editorLicenses, editorLicenses.isExpanded() ? Priority.ALWAYS : Priority.NEVER);
+                VBox.setVgrow(flagLicense, flagLicense.isExpanded() ? Priority.ALWAYS : Priority.NEVER);
+            });
+        }
         VBox attributions = new VBox(10, label(I18n.text("ui.6386f3b3cee6")),
                 link("Freepik / Flaticon", "https://www.flaticon.com/authors/freepik", openLink),
                 link("Icons8", "https://icons8.com", openLink),
@@ -101,7 +114,7 @@ final class AboutDialog extends Dialog<Void> {
         details.setId("about-graphics-details-pane"); details.setExpanded(false);
         VBox systemContent = new VBox(8, system, details); VBox.setVgrow(system, Priority.ALWAYS);
         tabs.getTabs().addAll(tab(I18n.text("ui.90ae4241af1e"), scroll(presentation)), tab(I18n.text("ui.88ec6b34e85e"), programmers),
-                tab(I18n.text("ui.565c6dd71ccf"), translators), tab(I18n.text("ui.70dfbb512f68"), license), tab(I18n.text("ui.81ef6bb70fe9"), scroll(attributions)), tab(I18n.text("ui.f150afd3c599"), systemContent));
+                tab(I18n.text("ui.565c6dd71ccf"), translators), tab(I18n.text("ui.70dfbb512f68"), fittedScroll(license)), tab(I18n.text("ui.81ef6bb70fe9"), scroll(attributions)), tab(I18n.text("ui.f150afd3c599"), systemContent));
         for (Tab tab : tabs.getTabs()) if (tab.getContent() instanceof VBox box) box.setPadding(new Insets(12));
         VBox content = new VBox(12, header, tabs, feedback); content.setMinSize(0, 0);
         VBox.setVgrow(tabs, Priority.ALWAYS); pane.setContent(content);
@@ -154,6 +167,10 @@ final class AboutDialog extends Dialog<Void> {
     }
     private static TextArea readOnly(String text) { TextArea area = new TextArea(text); area.setEditable(false); area.setWrapText(true); area.setMinSize(0, 0); return area; }
     private static Tab tab(String title, Node content) { return new Tab(title, content); }
+    /** Fills the tab height when it fits and scrolls instead of squeezing when a notice is open. */
+    private static ScrollPane fittedScroll(VBox box) {
+        ScrollPane scroll = scroll(box); scroll.setFitToHeight(true); return scroll;
+    }
     private static ScrollPane scroll(VBox box) {
         box.setPadding(new Insets(12));
         ScrollPane scroll = new ScrollPane(box); scroll.setFitToWidth(true); scroll.setMinSize(0, 0); return scroll;

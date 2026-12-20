@@ -79,6 +79,12 @@ class AboutDialogTest {
                     snapshot(pane, "about-" + theme + "-presentation.png");
                     tabs.getSelectionModel().select(1); pane.applyCss(); pane.layout();
                     snapshot(pane, "about-" + theme + "-credits.png");
+                    tabs.getSelectionModel().select(3);
+                    var flags = (javafx.scene.control.TitledPane)pane.lookup("#about-flag-license-pane");
+                    flags.setAnimated(false); flags.setExpanded(false); flags.setExpanded(true); pane.applyCss(); pane.layout();
+                    snapshot(pane, "about-" + theme + "-license-open.png");
+                    assertTrue(pane.lookup("#about-flag-license").getLayoutBounds().getHeight() >= 100,
+                            "an opened notice must not collapse to a single line");
                 }
             } finally { dialog.close(); }
             return null;
