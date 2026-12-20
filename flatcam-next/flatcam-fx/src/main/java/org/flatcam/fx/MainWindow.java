@@ -10116,6 +10116,7 @@ final class MainWindow implements TclFlatcamHost {
         cancelJobButton.setId("console-job-cancel");
         progressBar.setMaxWidth(Double.MAX_VALUE);
         progressPercentLabel.setMouseTransparent(true);
+        progressPercentLabel.setVisible(false);
         progressPercentLabel.getStyleClass().add("progress-percentage");
         StackPane progressWithPercentage = new StackPane(progressBar, progressPercentLabel);
         HBox.setHgrow(progressWithPercentage, Priority.ALWAYS);
@@ -10660,9 +10661,12 @@ final class MainWindow implements TclFlatcamHost {
         progressBar.setProgress(bounded);
         if (bounded < 0) {
             progressPercentLabel.setText("...");
+            progressPercentLabel.setVisible(true);
             return;
         }
         progressPercentLabel.setText(Math.round(bounded * 100) + "%");
+        // Audit UX-04 #7: an idle bar showed "0%"; the percentage appears only while a job reports progress.
+        progressPercentLabel.setVisible(bounded > 0);
     }
 
     private void reportJobError(Throwable error, String failurePrefix) {

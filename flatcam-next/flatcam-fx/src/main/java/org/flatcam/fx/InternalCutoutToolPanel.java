@@ -50,7 +50,7 @@ final class InternalCutoutToolPanel extends VBox {
     private Opening invalidOpening;
     private String previewError="", parameterError="";
     private final TextField diameter, margin, cutZ, step;
-    private final CheckBox multiple = new CheckBox("Multi-Depth");
+    private final CheckBox multiple = new CheckBox(UiTerms.t("Multi-Depth"));
     private final ComboBox<ToolProfile> profile = new ComboBox<>();
     private final MachiningZInput zInput = new MachiningZInput("cutout-internal-z-policy");
     private final PauseTransition debounce = new PauseTransition(Duration.millis(160));
@@ -62,7 +62,7 @@ final class InternalCutoutToolPanel extends VBox {
         setPadding(new Insets(12)); setId("cutout-internal-panel");
         Label title = new Label(I18n.text("cutout.internal.title"), icons.apply("cut16_bis.png",20.));
         title.getStyleClass().add("tool-title");
-        Label source = label(I18n.text("cutout.internal.source").formatted(sourceName,units));
+        Label source = label(I18n.text("cutout.internal.source").formatted(sourceName,unitLabel()));
         Label instructions = label(I18n.text("cutout.internal.help"));
         diameter = field("cutout-internal-diameter", settings.diameter());
         margin = field("cutout-internal-margin", settings.margin());
@@ -78,7 +78,7 @@ final class InternalCutoutToolPanel extends VBox {
         parameters.addRow(0,new Label(I18n.text("ui.7cd23abc62e0")),diameter);
         parameters.addRow(1,new Label(I18n.text("cam.recipe.margin")),margin);
         parameters.addRow(2,new Label(I18n.text("cutout.internal.profile")),profile);
-        parameters.addRow(3,new Label("Cut Z"),cutZ); parameters.addRow(4,multiple,step);
+        parameters.addRow(3,new Label(UiTerms.t("Cut Z")),cutZ); parameters.addRow(4,multiple,step);
 
         table.setId("cutout-internal-openings"); table.setMinWidth(0); table.setPrefHeight(170); table.setMinHeight(90);
         table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
@@ -200,7 +200,7 @@ final class InternalCutoutToolPanel extends VBox {
             double dia=diameter(), offset=margin(); status.setText(I18n.text("cutout.internal.previewing"));
             host.preview(rows.stream().map(Opening::area).toList(),dia,offset,info -> {
                 previewReady.set(true);status.setText(I18n.text("cutout.internal.preview_ready"));
-                length.setText(I18n.text("cutout.internal.length").formatted(UiNumbers.fixed(info.length(),units),units));
+                length.setText(I18n.text("cutout.internal.length").formatted(UiNumbers.fixed(info.length(),units),unitLabel()));
                 validateParameters();
             },issue -> {
                 previewReady.set(false);previewError=issue.message();
@@ -229,9 +229,9 @@ final class InternalCutoutToolPanel extends VBox {
                 step.pseudoClassStateChanged(INVALID,true);throw new IllegalArgumentException(I18n.text("cutout.internal.pass_positive"));
             }
             settings.machining().withZCoordinates(policy.travelZ(settings.machining().safeZ()),policy.cutZ(z),multiple.isSelected(),pass,policy);
-            summary.setText(I18n.text("cutout.internal.summary").formatted(selected().size(),diameter.getText().trim(),units,
-                    margin.getText().trim(),units,Double.toString(policy.cutZ(z)),units,
-                    multiple.isSelected()?I18n.text("cutout.internal.summary_pass").formatted(step.getText().trim(),units):I18n.text("cutout.internal.single_pass")));
+            summary.setText(I18n.text("cutout.internal.summary").formatted(selected().size(),shown(diameter.getText()),unitLabel(),
+                    shown(margin.getText()),unitLabel(),UiNumbers.fixed(policy.cutZ(z),units),unitLabel(),
+                    multiple.isSelected()?I18n.text("cutout.internal.summary_pass").formatted(UiNumbers.fixed(pass,units),unitLabel()):I18n.text("cutout.internal.single_pass")));
             parametersValid.set(true);
         } catch(RuntimeException invalid) {parameterError=invalid.getMessage();summary.setText(I18n.text("cutout.internal.summary_invalid"));}
         showError();
@@ -280,5 +280,13 @@ final class InternalCutoutToolPanel extends VBox {
             generate.accept(new CutoutToolPanel.Result(params,CutoutToolPanel.GapType.BRIDGE,0,0,List.of(),
                     machining,null,profile.getValue(),settings.defaults(),selected()));
         } catch (RuntimeException invalid) { error.setText(invalid.getMessage()); }
+    }
+    // Audit UX-04 #4/#6: units are shown in lowercase and typed decimals keep a leading zero.
+    private String unitLabel() { return units.toLowerCase(java.util.Locale.ROOT); }
+    private static String shown(String typed) {
+        String t = typed.trim();
+        if (t.startsWith(".")) return "0" + t;
+        if (t.startsWith("-.")) return "-0" + t.substring(1);
+        return t;
     }
 }

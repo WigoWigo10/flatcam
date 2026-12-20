@@ -89,7 +89,7 @@ final class ShortcutListPanel extends VBox {
         Label title = new Label(I18n.text("ui.627e2a1aede0"));
         title.getStyleClass().add("tool-title");
         Label note = new Label(I18n.text("ui.0e1b28dfddd0"));
-        note.setWrapText(true);
+        note.setWrapText(true); note.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         TableView<List<String>> table = new TableView<>();
         table.setId("shortcut-table");
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);

@@ -1073,30 +1073,41 @@ final class NccToolPanel {
         return box;
     }
 
+    // Audit UX-04 #5: the recipe showed raw booleans and unrounded doubles.
+    private static String yesNo(boolean value) {
+        return switch (I18n.language()) {
+            case PT_BR -> value ? "Sim" : "Não"; case ES -> value ? "Sí" : "No";
+            case FR -> value ? "Oui" : "Non"; default -> value ? "Yes" : "No";
+        };
+    }
+    private static String number(double value) {
+        return new java.math.BigDecimal(value).setScale(4, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
+
     static String recipe(Result result) {
         NccParameters p = result.parameters();
         StringBuilder text = new StringBuilder("FlatCAM FX " + AboutInfo.version() + "\n"
                 + java.time.ZonedDateTime.now().format(java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME) + "\n");
         text.append(I18n.text("cam.recipe.source")).append(": ").append(result.source().item().getValue())
-                .append(" [").append(result.source().units()).append("]\n")
+                .append(" [").append(result.source().units().toString().toLowerCase(java.util.Locale.ROOT)).append("]\n")
                 .append(I18n.text("cam.recipe.margin")).append(": ").append(p.margin()).append('\n')
                 .append("Rest: ").append(p.restMachining()).append("; ").append(p.order()).append("; ").append(p.millingType()).append('\n')
                 .append(I18n.text("cam.recipe.boundary")).append(": ").append(p.boundary() instanceof NccBoundary.Itself ? I18n.caption("Itself")
                         : result.reference() != null ? result.reference().item().getValue() : I18n.caption("Area Selection")).append('\n');
         for (double diameter : p.toolDiameters()) {
             var settings = p.settingsFor(diameter);
-            text.append(diameter).append(" ").append(result.source().units()).append(" [")
+            text.append(number(diameter)).append(" ").append(result.source().units().toString().toLowerCase(java.util.Locale.ROOT)).append(" [")
                     .append(result.toolProfiles().getOrDefault(diameter, ToolProfile.C1)).append("] CLEAR: ")
-                    .append(I18n.caption(settings.method().toString())).append("; Overlap: ").append(settings.overlapFraction() * 100)
-                    .append("%; Connect: ").append(p.restMachining() ? p.connect() : settings.connect())
-                    .append("; Contour: ").append(p.restMachining() ? p.contour() : settings.contour())
+                    .append(I18n.caption(settings.method().toString())).append("; Overlap: ").append(number(settings.overlapFraction() * 100))
+                    .append("%; Connect: ").append(yesNo(p.restMachining() ? p.connect() : settings.connect()))
+                    .append("; Contour: ").append(yesNo(p.restMachining() ? p.contour() : settings.contour()))
                     .append("; Offset: ").append(p.restMachining() ? p.copperOffset() : settings.copperOffset())
                     .append("; Seed: ").append(settings.seedPolicy());
             if (settings.lineAngleDegrees() != null) text.append("; ").append(I18n.text("cam.lines.angle"))
                     .append(": ").append(settings.lineAngleDegrees()).append("°");
             text.append('\n');
         }
-        for (double diameter : p.isolationToolDiameters()) text.append(diameter).append(" ").append(result.source().units()).append(" ISO\n");
+        for (double diameter : p.isolationToolDiameters()) text.append(number(diameter)).append(" ").append(result.source().units().toString().toLowerCase(java.util.Locale.ROOT)).append(" ISO\n");
         text.append(I18n.text("cam.recipe.original"));
         return text.toString();
     }

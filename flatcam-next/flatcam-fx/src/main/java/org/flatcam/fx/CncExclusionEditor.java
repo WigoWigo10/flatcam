@@ -23,9 +23,9 @@ final class CncExclusionEditor {
         table.setId("cnc-exclusions"); table.setItems(FXCollections.observableArrayList(areas));
         TableColumn<CncExclusionArea,String> number=new TableColumn<>("#");
         number.setCellValueFactory(c -> new ReadOnlyStringWrapper(Integer.toString(table.getItems().indexOf(c.getValue())+1)));
-        TableColumn<CncExclusionArea,String> strategyCol=new TableColumn<>("Strategy");
+        TableColumn<CncExclusionArea,String> strategyCol=new TableColumn<>(UiTerms.t("Strategy"));
         strategyCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().strategy().name()));
-        TableColumn<CncExclusionArea,String> height=new TableColumn<>("Over Z");
+        TableColumn<CncExclusionArea,String> height=new TableColumn<>(UiTerms.t("Over Z"));
         height.setCellValueFactory(c -> new ReadOnlyStringWrapper(Double.toString(c.getValue().overZ())));
         table.getColumns().addAll(number,strategyCol,height); table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPrefHeight(130); table.setPlaceholder(new Label(I18n.text("ui.094b8f2019b4")));
@@ -55,7 +55,7 @@ final class CncExclusionEditor {
             catch(IllegalArgumentException invalid) { error.setText(invalid.getMessage()); } });
         var grid=new GridPane(); grid.setHgap(6); grid.setVgap(6);
         grid.addRow(0,new Label("X1:"),x1,new Label("Y1:"),y1); grid.addRow(1,new Label("X2:"),x2,new Label("Y2:"),y2);
-        var numeric=new TitledPane(I18n.text("ui.adaada7e86c3")+units+")",new VBox(6,grid,addRect)); numeric.setExpanded(false);
+        var numeric=new TitledPane(I18n.text("ui.adaada7e86c3")+units.toLowerCase(java.util.Locale.ROOT)+")",new VBox(6,grid,addRect)); numeric.setExpanded(false);
         var apply=new Button(I18n.text("ui.71a36df4f1a7")); apply.setId("cnc-exclusion-apply");
         apply.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         apply.setOnAction(event -> { try {
@@ -79,8 +79,8 @@ final class CncExclusionEditor {
         ToolDescriptions.apply(apply,I18n.text("ui.e387a297e5b7"), I18n.text("ui.784ecc2e5dc0"));
         ToolDescriptions.apply(delete,I18n.text("ui.b7863532472c"), I18n.text("ui.0df55b232d64"));
         TableKeyboardActions.deleteWith(table, delete);
-        Label note=new Label(I18n.text("ui.4003a8475ff3")); note.setWrapText(true);
-        view=new TitledPane(I18n.text("ui.37007692370b"),new VBox(8,enabled,table,new HBox(8,new Label("Strategy:"),strategy,new Label("Over Z:"),over),
+        Label note=new Label(I18n.text("ui.4003a8475ff3")); note.setWrapText(true); note.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        view=new TitledPane(I18n.text("ui.37007692370b"),new VBox(8,enabled,table,new HBox(8,new Label(UiTerms.t("Strategy:")),strategy,new Label(UiTerms.t("Over Z:")),over),
                 new FlowPane(8,6,rectangle,polygon),numeric,apply,delete,note,error));
         view.setId("cnc-exclusions-pane");
         view.setExpanded(!areas.isEmpty());

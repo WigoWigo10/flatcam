@@ -884,3 +884,9 @@
 .tool-panel .table-cell:invalid .tool-diameter-input {
     -fx-border-color: -fc-danger;
 }
+
+/* Audit UX-04 #8: CNC review values read as text, not as part of the edit link. */
+.cnc-review-value {
+    -fx-text-fill: -fx-text-base-color;
+    -fx-underline: false;
+}
