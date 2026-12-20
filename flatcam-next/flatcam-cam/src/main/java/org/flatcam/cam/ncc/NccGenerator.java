@@ -366,8 +366,13 @@ public final class NccGenerator {
             // Chord-sized stock fringes must not cause the next cutter to repeat the entire previous tool.
             // This tolerance selects work only; original-area erosion and the user's cutter radius are unchanged.
             double tolerance=toolDiameter*(1-Math.cos(Math.PI/(4*QUADRANT_SEGMENTS)));
-            Geometry core=GeosBufferOp.bufferOp(stock,-tolerance,new BufferParameters(QUADRANT_SEGMENTS));
-            needed=core.isEmpty()?factory.createPolygon():GeosBufferOp.bufferOp(core,toolDiameter/2+tolerance,new BufferParameters(QUADRANT_SEGMENTS));
+            // FUT-01 prototype: opt-in native GEOS for the Rest mask (flatcam.geos.native); Java port otherwise.
+            var nativeGeos=org.flatcam.cam.ncc.geosnative.NativeGeos.get();
+            Geometry core=nativeGeos!=null?nativeGeos.buffer(stock,-tolerance,QUADRANT_SEGMENTS)
+                    :GeosBufferOp.bufferOp(stock,-tolerance,new BufferParameters(QUADRANT_SEGMENTS));
+            cancellation.throwIfCancellationRequested();
+            needed=core.isEmpty()?factory.createPolygon():nativeGeos!=null?nativeGeos.buffer(core,toolDiameter/2+tolerance,QUADRANT_SEGMENTS)
+                    :GeosBufferOp.bufferOp(core,toolDiameter/2+tolerance,new BufferParameters(QUADRANT_SEGMENTS));
         }
         var preparedNeed=needed==null?null:PreparedGeometryFactory.prepare(needed);
         if(needed!=null && needed.isEmpty()) {

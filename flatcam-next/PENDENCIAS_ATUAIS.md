@@ -123,13 +123,13 @@ Legenda: **Concluído** · **Em andamento** (houve entrega parcial desde 18/11) 
 
 | ID | Pacote | Estado | Observação |
 |---|---|---|---|
-| FUT-01 · P3 | GEOS nativo via FFM / Rust | Aberto | |
+| FUT-01 · P3 | GEOS nativo via FFM / Rust | Em andamento | Protótipo na máscara Rest: −5%/+5% de CPU, −25%/−37% de alocação, saída não idêntica na Audio. Não integrar; ver [GEOS_FFM_PROTOTYPE_20261220.md](docs/cam/GEOS_FFM_PROTOTYPE_20261220.md) |
 | FUT-02 · P2 | Climb/Conventional por fresa NCC/Paint | Aberto | |
 | FUT-03 · P3 | Exclusões CAM vinculadas ao objeto | Aberto | |
 | FUT-04 · P3 | Importação direta de KiCad/Eagle/EasyEDA | Aberto | |
 | FUT-05 · P3 | Novo esquema de projetos Evo | Aberto | |
 
-**Totais:** 2 concluídos, 4 em andamento, 2 aguardando terceiros, 34 abertos.
+**Totais:** 2 concluídos, 5 em andamento, 2 aguardando terceiros, 33 abertos.
 
 ## Limites desta atualização
 
