@@ -4,12 +4,13 @@ Histórico das versões Beta do FlatCAM FX, da primeira distribuição Windows
 até a versão atual. O histórico do FlatCAM Python fica no changelog da raiz
 do repositório.
 
-## Não lançado
+## [0.1.0-beta.12](release/BETA-0.1.0-beta.12.md) · 2026-12-20
 
-- NCC Lines gera os mesmos trajetos cerca de 25% mais rápido em placas com
-  muitos pads. Rest Machining ficou de 3% a 9% mais rápido nas placas medidas.
+- NCC e Paint com Lines geram os mesmos trajetos cerca de 25% mais rápido em
+  placas com muitos pads. Rest Machining ficou de 3% a 9% mais rápido nas
+  placas medidas.
 - A documentação técnica passou para `docs/`, organizada por assunto. O guia
-  do usuário incluído no pacote continua o mesmo.
+  do usuário incluído no pacote continua o mesmo. MSI 0.1.120.
 
 ## [0.1.0-beta.11](release/BETA-0.1.0-beta.11.md) · 2026-11-27
 

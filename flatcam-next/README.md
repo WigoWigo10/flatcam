@@ -1,16 +1,15 @@
 # FlatCAM FX
 
-## Beta 0.1.0-beta.11
+## Beta 0.1.0-beta.12
 
 Pacotes Windows x64 com Java incluído, instaladores EXE/MSI e ZIP portátil.
-[Downloads da Beta 11](https://github.com/WigoWigo10/flatcam/releases/tag/v0.1.0-beta.11) ·
-[Notas da Beta 11](release/BETA-0.1.0-beta.11.md) ·
+[Downloads da Beta 12](https://github.com/WigoWigo10/flatcam/releases/tag/v0.1.0-beta.12) ·
+[Notas da Beta 12](release/BETA-0.1.0-beta.12.md) ·
 [Histórico de versões do FX](CHANGELOG.md) ·
 [Geração e validação](release/BUILD_BETA.md).
 
-A Beta 11 gera arquivos CNC por grupo de fresas, filtra elementos por
-ferramenta nos editores Geometry e Excellon e oferece seleção de bicos no
-Solder Paste. O MSI 0.1.110 usa a mesma família de atualização da Beta 10.
+A Beta 12 acelera a limpeza NCC/Paint com Lines e o Rest Machining, mantendo
+os mesmos trajetos. O MSI 0.1.120 usa a mesma família de atualização da Beta 11.
 Os artefatos são gerados localmente em `target/releases`.
 
 Reimplementação gradual do FlatCAM Python/PyQt5 em Java 25 + JavaFX. O projeto
