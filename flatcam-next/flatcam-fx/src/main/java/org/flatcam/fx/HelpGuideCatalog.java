@@ -11,8 +11,11 @@ final class HelpGuideCatalog {
         String title() { return text("title"); }
         String category() { return I18n.text("guide.group."+group); }
         boolean matches(String query) {
-            return PreferencesSearch.matches(query, title(),category(),text("summary"),text("before"),
-                    text("steps"),text("check"),text("note"),text("keywords"));
+            return PreferencesSearch.matches(query, title(),category(),plain("summary"),plain("before"),
+                    plain("steps"),plain("check"),plain("note"),text("keywords"));
+        }
+        /** Text without the [[control-id]] figure marks. */
+        String plain(String part) { return GuideFigures.plain(text(part));
         }
     }
     static final List<String> PARTS=List.of("title","summary","before","steps","check","note","keywords");

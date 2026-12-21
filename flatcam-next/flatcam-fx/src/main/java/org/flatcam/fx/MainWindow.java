@@ -8335,7 +8335,7 @@ final class MainWindow implements TclFlatcamHost {
         plotCb.setId("object-plot");
         plotCb.setSelected(plotAreaView.isLayerVisible(item));
         plotCb.setOnAction(e -> setObjectVisible(item, plotCb.isSelected()));
-        CheckBox followCb = new CheckBox("Follow");
+        CheckBox followCb = new CheckBox(UiTerms.t("Follow"));
         followCb.setTooltip(new Tooltip(I18n.text("ui.c0705881d87d")));
         followCb.setSelected(gerberFollowItems.contains(item));
         followCb.setOnAction(e -> {
@@ -8935,9 +8935,65 @@ final class MainWindow implements TclFlatcamHost {
         for (Tab tab : centerTabs.getTabs()) if ("help-guide-tab".equals(tab.getId())) {
             centerTabs.getSelectionModel().select(tab); return;
         }
-        Tab tab=new Tab(I18n.text("guide.title"),new HelpGuidePane(icon->legacyIcon(icon,16)));
+        Tab tab=new Tab(I18n.text("guide.title"),new HelpGuidePane(icon->legacyIcon(icon,16),this::showGuideControl));
         tab.setId("help-guide-tab");tab.setGraphic(legacyIcon("help.png",16));
         centerTabs.getTabs().add(tab);centerTabs.getSelectionModel().select(tab);
+    }
+
+    /**
+     * "Mostrar na interface" from the guide: opens the tool when needed and makes the control pulse.
+     * Values, objects and files are not changed. Returns a message on failure.
+     */
+    private String showGuideControl(String figure, String controlId) {
+        if (GuideFigures.figureFor(figure) == null) return I18n.text("guide.where.unavailable");
+        String probe = "#" + GuideFigures.probe(figure);
+        Node content = toolTab.getContent();
+        if (content == null || content.lookup(probe) == null) {
+            String problem = openToolForGuide(figure);
+            if (problem != null) return problem;
+            content = toolTab.getContent();
+            if (content == null || content.lookup(probe) == null) return I18n.text("guide.where.unavailable");
+        }
+        leftTabs.getSelectionModel().select(toolTab);
+        Node panel = content;
+        javafx.application.Platform.runLater(() -> GuideFigures.spotlight(panel, controlId));
+        return panel.lookup("#" + controlId) == null ? I18n.text("guide.where.unavailable") : null;
+    }
+
+    /** Opens the figure's tool on the selected object of the right kind, or the first one in the project. */
+    private String openToolForGuide(String figure) {
+        TreeItem<String> selected = projectTree.getSelectionModel().getSelectedItem();
+        java.util.function.Function<java.util.Collection<TreeItem<String>>, TreeItem<String>> pick = items ->
+                items.contains(selected) ? selected : items.stream().findFirst().orElse(null);
+        switch (figure) {
+            case "ncc", "isolation", "cutout" -> {
+                var items = new java.util.ArrayList<>(gerberByItem.keySet());
+                if (figure.equals("ncc")) items.addAll(geometryByItem.keySet());
+                TreeItem<String> item = pick.apply(items);
+                if (item == null) return I18n.text("guide.where.needs_gerber");
+                projectTree.getSelectionModel().select(item);
+                if (figure.equals("ncc")) openSelectedNccTool(); else toolAction(figure).run();
+            }
+            case "drilling" -> {
+                TreeItem<String> item = pick.apply(excellonByItem.keySet());
+                if (item == null) return I18n.text("guide.where.needs_excellon");
+                projectTree.getSelectionModel().select(item);
+                openSelectedDrillingTool();
+            }
+            case "cnc" -> {
+                TreeItem<String> item = pick.apply(geometryByItem.keySet());
+                if (item == null) return I18n.text("guide.where.needs_geometry");
+                projectTree.getSelectionModel().select(item);
+                generateGeometryCncJob(item, geometryByItem.get(item));
+            }
+            case "panelize", "sided" -> {
+                if (gerberByItem.isEmpty() && excellonByItem.isEmpty() && geometryByItem.isEmpty())
+                    return I18n.text("guide.where.needs_object");
+                if (figure.equals("panelize")) openPanelizeTool(); else openDoubleSidedTool();
+            }
+            default -> { return I18n.text("guide.where.unavailable"); }
+        }
+        return null;
     }
 
     private void openPreferences() {

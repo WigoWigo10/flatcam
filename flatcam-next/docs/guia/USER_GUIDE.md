@@ -57,6 +57,40 @@ Pressione **Gerar** para criar uma nova saída. Valores inválidos ou duplicados
 precisam ser corrigidos ou cancelados antes de gerar; a saída anterior continua
 no projeto. Informe o diâmetro efetivo de corte da ferramenta que será usada.
 
+### NCC: onde fica cada controle
+
+O artigo **NCC** do guia mostra o próprio painel da ferramenta, desenhado na hora
+com o tema e o idioma escolhidos, e numera cada controle citado nos passos. Cada
+passo traz o recorte do painel com o controle marcado e o botão **Mostrar na
+interface**, que abre o painel NCC na janela e faz o controle pulsar por alguns
+segundos. O NCC usa o Gerber selecionado ou, se nenhum estiver selecionado, o
+primeiro do projeto. O botão não altera valores, objetos ou arquivos. A figura
+usa uma placa de exemplo, não o seu projeto.
+
+![Painel NCC com os controles numerados como no guia](img/ncc-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1 | Objeto | Gerber ou Geometry cujo cobre é preservado |
+| 2 | Seleção | Onde limpar: próprio objeto, área desenhada ou objeto de referência |
+| 3 | Selecionar área no desenho | Desenha a área no Plot Area (modo área desenhada) |
+| 4 | Tabela de ferramentas | Fresas na ordem de uso; duplo clique ou F2 edita o diâmetro |
+| 5–7 | Adicionar, Escolher da base, Remover | Incluem ou retiram fresas |
+| 8 | Método | Padrão, Semente, Linhas ou Combinado |
+| 9 | Sobreposição (%) | Quanto cada passada cobre da anterior |
+| 10–11 | Conectar, Contorno | Ligação entre trajetos e passada final nas bordas |
+| 12 | Aplicar parâmetros a todas as ferramentas | Copia os parâmetros da fresa selecionada |
+| 13 | Margem | Amplia ou reduz a região limpa; não é profundidade |
+| 14–15 | Usinagem do restante e suas opções | As fresas seguintes trabalham só no cobre que sobrou |
+| 16 | Prévia dos trajetos | Mostra os trajetos sem criar objetos |
+| 17 | Gerar Geometry | Cria a Geometry com uma ferramenta por fresa |
+| 18 | Fechar | Fecha o painel |
+
+A imagem acima é gerada pelos testes de captura
+(`HelpGuideFigureTest`, com `-Dflatcam.tests.snapshots=true`). Os marcadores dos
+passos (`[[id-do-controle]]` no catálogo) são verificados nos 4 idiomas: se um
+controle mudar de id, o teste falha.
+
 ### Outline
 
 O artigo distingue três representações: linhas do perímetro, área preenchida
