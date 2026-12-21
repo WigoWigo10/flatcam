@@ -57,6 +57,33 @@ Pressione **Gerar** para criar uma nova saída. Valores inválidos ou duplicados
 precisam ser corrigidos ou cancelados antes de gerar; a saída anterior continua
 no projeto. Informe o diâmetro efetivo de corte da ferramenta que será usada.
 
+### Janela principal: onde fica cada região
+
+Os artigos gerais do guia (Fluxo principal, Abrir arquivos, Projetos, Outline e
+Quando o resultado não parece correto) mostram uma miniatura da janela principal,
+montada com os controles reais no tema e no idioma escolhidos. As regiões citadas
+nos passos levam os mesmos números do texto. **Mostrar na interface** traz a
+região para a frente (seleciona a aba, abre o console se estiver fechado) e faz
+ela pulsar na janela de verdade.
+
+![Janela principal com as regiões numeradas como no guia](img/janela-principal.png)
+
+| Nº | Região | Para que serve |
+| --- | --- | --- |
+| 1 | Menu Arquivo | Abrir Gerber, Excellon e projetos; salvar e exportar |
+| 2 | Barra principal | Abrir, salvar, editar, medir, origem e zoom |
+| 3 | Aba Projeto | Árvore com os objetos, agrupados por tipo |
+| 4 | Plot Area | Desenho dos objetos; zoom, seleção e conferência |
+| 5 | Menu Ferramentas | Todas as ferramentas, inclusive panelização e duas faces |
+| 6 | Barra de ferramentas CAM | Isolation, NCC, Cutout, Drilling e demais ferramentas |
+| 7 | Aba Ferramenta | Onde abre o formulário da ferramenta em uso |
+| 8 | Aba Propriedades | Dados do objeto selecionado e geração de CNC Job |
+| 9 | Console | Progresso, mensagens e comandos |
+| 10 | Barra de status | Mensagens rápidas, coordenadas e unidades |
+
+Os menus **Editar** e **Ajuda** também são marcados nos artigos Outline e
+Quando o resultado não parece correto.
+
 ### NCC: onde fica cada controle
 
 O artigo **NCC** do guia mostra o próprio painel da ferramenta, desenhado na hora
@@ -86,10 +113,104 @@ usa uma placa de exemplo, não o seu projeto.
 | 17 | Gerar Geometry | Cria a Geometry com uma ferramenta por fresa |
 | 18 | Fechar | Fecha o painel |
 
-A imagem acima é gerada pelos testes de captura
-(`HelpGuideFigureTest`, com `-Dflatcam.tests.snapshots=true`). Os marcadores dos
+As imagens desta seção são geradas pelos testes de captura
+(`HelpGuideFigureTest`, com `-Dflatcam.tests.snapshots=true`, arquivos `target/guide-overview-<artigo>.png`). Os marcadores dos
 passos (`[[id-do-controle]]` no catálogo) são verificados nos 4 idiomas: se um
 controle mudar de id, o teste falha.
+
+### Isolation: onde fica cada controle
+
+![Painel Isolation com os controles numerados como no guia](img/isolation-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1 | Gerber de origem | Objeto cujas trilhas serão isoladas |
+| 2 | Tabela de ferramentas | Fresas na ordem de uso; duplo clique ou F2 edita o diâmetro |
+| 3–5 | Adicionar, Escolher da base, Remover | Incluem ou retiram fresas |
+| 6–7 | Passadas, Sobreposição (%) | Largura da faixa isolada |
+| 8 | Aplicar parâmetros a todas as ferramentas | Copia os parâmetros da fresa selecionada |
+| 9 | Combinar | Uma Geometry só para todas as fresas |
+| 10–12 | Tipo de isolação, Seguir a trilha, Usinagem do restante | Opções avançadas |
+| 13–14 | Objeto de exceção, Área retangular | Limitam a isolação a parte da placa |
+| 15 | Gerar Geometry | Cria os trajetos |
+| 16 | Fechar | Fecha o painel |
+
+### Cutout: onde fica cada controle
+
+![Painel Cutout com os controles numerados como no guia](img/cutout-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–2 | Placa única/Painel, Forma convexa | Formato do recorte |
+| 3–4 | Diâmetro da ferramenta, Margem | Fresa e afastamento da borda |
+| 5–7 | Largura da ponte, Pontes, Tipo de ponte | Quantas pontes, onde e de que tipo |
+| 8–10 | Profundidade de corte, Várias passadas, Profundidade por passada | Profundidade total e por passada |
+| 11–12 | Pontes manuais, Limpar gaps manuais | Posicionar pontes no Plot Area |
+| 13–14 | Gerar (Free-form), Gerar (Rectangular) | Recorte pela forma real ou pelo retângulo |
+| 15 | Recortes internos… | Só as aberturas internas, em Geometry separada |
+
+### Drilling: onde fica cada controle
+
+![Painel Drilling com os controles numerados como no guia](img/drilling-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1 | Excellon de origem | Objeto com os furos |
+| 2 | Tabela de ferramentas | Brocas, quantidades de furos e rasgos |
+| 3 | Ordem | Sequência das ferramentas |
+| 4–6 | Profundidade de corte, Várias passadas, Profundidade por passada | Profundidade dos furos |
+| 7–9 | Altura de deslocamento, Avanço Z, Rotação | Movimento entre furos e descida |
+| 10–11 | Pausa, Fresar rasgos | Pausa no fundo e furos ovais |
+| 12–14 | Troca de ferramenta, Altura inicial, Altura final | Parâmetros comuns |
+| 15–16 | Pós-processador, Ordem por proximidade | Controlador e otimização do percurso |
+| 17 | Áreas de exclusão | Regiões que a broca deve evitar |
+| 18 | Gerar CNC Job | Cria o programa |
+| 19 | Restaurar padrões | Volta aos valores padrão da ferramenta |
+
+### Geometry → CNC Job: onde fica cada controle
+
+![Painel Geometry → CNC Job com os controles numerados como no guia](img/cnc-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1 | Tabela de ferramentas | Fresas da Geometry; Incluir escolhe as que entram |
+| 2–3 | Altura de deslocamento, Profundidade de corte | Alturas de trabalho |
+| 4–5 | Várias passadas, Profundidade por passada | Cortes profundos |
+| 6–8 | Avanço XY, Avanço Z, Rotação | Velocidades |
+| 9 | Compensação da ferramenta | Sobre a linha, por dentro ou por fora |
+| 10–11 | Pós-processador, Aplicar a todas | Controlador e cópia dos parâmetros |
+| 12–14 | Altura inicial, Altura da troca, Política de deslocamento | Posições e troca de ferramenta |
+| 15 | Áreas de exclusão | Regiões a evitar ou sobrevoar |
+| 16 | Gerar CNC Job... | Abre a revisão e cria o programa |
+
+### Panelize: onde fica cada controle
+
+![Painel Panelize com os controles numerados como no guia](img/panelize-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–3 | Objeto a repetir, Panelizar conjunto, Camadas | O que será repetido |
+| 4–5 | Caixa de outro objeto, Contorno de referência | Passo entre cópias pelo tamanho real |
+| 6–9 | Colunas, Linhas, Espaçamentos | Grade do painel |
+| 10–11 | Limitar o tamanho, Resumo | Cópias que cabem e tamanho final |
+| 12–14 | Prévia, Contorno da prévia, Enquadrar prévia | Conferência no Plot Area |
+| 15 | Criar painel | Cria os novos objetos |
+| 16 | Fechar | Fecha o painel |
+
+### Duas faces: onde fica cada controle
+
+![Painel Duas faces com os controles numerados como no guia](img/sided-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–2 | Lista de objetos, Usar seleção da árvore | O que será espelhado |
+| 3 | Eixo | Eixo em que a placa vira |
+| 4–6 | Centro da placa, Caixa de objeto, Objeto da caixa | Referência da linha de espelhamento |
+| 7–8 | Criar cópia espelhada, Prévia | Mantém o original e mostra o resultado |
+| 9 | Espelhar | Executa o espelhamento |
+| 10–11 | Diâmetro, Marcar furo no Plot | Furos de alinhamento |
+| 12 | Criar furos de alinhamento | Cria o Excellon dos pinos |
+| 13 | Fechar | Fecha o painel |
 
 ### Outline
 
