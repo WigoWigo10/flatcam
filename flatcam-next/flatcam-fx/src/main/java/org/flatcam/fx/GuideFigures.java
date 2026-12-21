@@ -47,8 +47,20 @@ final class GuideFigures {
     /** The topics whose article draws a tool panel; the figure id equals the topic id. */
     static final List<String> FIGURES = List.of("ncc", "isolation", "cutout", "drilling", "cnc", "panelize", "sided");
 
-    /** Tool panel that a topic's figure shows, or null when the topic has none. */
-    static String figureFor(String topicId) { return FIGURES.contains(topicId) ? topicId : null; }
+    /** General articles whose figure is the main window map. */
+    static final List<String> WINDOW_TOPICS = List.of("workflow", "import", "projects", "troubleshooting", "outline");
+    static final String WINDOW = "window";
+    static final double WINDOW_WIDTH = 760, WINDOW_HEIGHT = 470;
+
+    /** Figure that a topic shows (its tool panel or the main window), or null when the topic has none. */
+    static String figureFor(String topicId) {
+        if (FIGURES.contains(topicId)) return topicId;
+        return WINDOW_TOPICS.contains(topicId) ? WINDOW : null;
+    }
+
+    /** Main window menus, in menu bar order; the real window and the map share these ids. */
+    static final List<String> WINDOW_MENUS = List.of("window-menu-file", "window-menu-edit", "window-menu-options",
+            "window-menu-view", "window-menu-objects", "window-menu-tools", "window-menu-help");
 
     /** A control that exists only when the figure's panel is the one open in the Tool tab. */
     static String probe(String figure) {
@@ -60,6 +72,7 @@ final class GuideFigures {
             case "cnc" -> "cnc-tools";
             case "panelize" -> "panelize-columns";
             case "sided" -> "sided-mirror";
+            case WINDOW -> "window-plot";
             default -> throw new IllegalArgumentException("Unknown guide figure: " + figure);
         };
     }
@@ -82,6 +95,7 @@ final class GuideFigures {
 
     /** Builds the real panel for a figure with demo objects; nothing of the user's project is read. */
     static Region panel(String figure) {
+        if (WINDOW.equals(figure)) return windowMap();
         Geometry board = box(0, 0, 40, 30);
         Geometry outline = board.buffer(2);
         Node built = switch (figure) {
@@ -212,6 +226,110 @@ final class GuideFigures {
         @Override public void log(String message) { }
     }
 
+    /**
+     * A miniature of the main window built from real controls, so it follows the theme and the language:
+     * menus, both tool bars, the Project/Properties/Tool tabs with a sample tree, the Plot Area,
+     * the console and the status bar. The real window gives the same ids to the same regions.
+     */
+    static Region windowMap() {
+        String[] menuKeys = {"ui.ba8a452f2f83", "ui.2eba946b2e1e", "ui.eadb377837ef", "ui.ac39c7f377e1",
+                "ui.54a54a384ffb", "ui.b96a67bfde3e", "ui.fe0addd70781"};
+        var menuBar = new MenuBar();
+        for (int i = 0; i < menuKeys.length; i++) {
+            var menu = new Menu(I18n.text(menuKeys[i]));
+            menu.setId(WINDOW_MENUS.get(i));
+            menuBar.getMenus().add(menu);
+        }
+        var toolbar = new ToolBar();
+        toolbar.setId("window-toolbar");
+        for (String icon : List.of("flatcam_icon32.png", "drill32.png", "folder32.png", "project_save32.png",
+                "edit_file32.png", "copy_file32.png", "trash32.png", "distance32.png", "origin32.png",
+                "replot32.png", "zoom_in32.png", "zoom_out32.png", "zoom_fit32.png"))
+            toolbar.getItems().add(iconButton(icon));
+        var tools = new ToolBar();
+        tools.setId("window-tools-toolbar");
+        for (var group : List.of(LegacyUiManifest.TOOLS_PREPARATION, LegacyUiManifest.TOOLS_CAM, LegacyUiManifest.TOOLS_UTILITIES)) {
+            if (!tools.getItems().isEmpty()) tools.getItems().add(new javafx.scene.control.Separator());
+            for (var command : group) tools.getItems().add(iconButton(command.icon()));
+        }
+
+        var root = new TreeItem<String>(I18n.text("ui.4c7877d7558f"));
+        root.setExpanded(true);
+        String[][] objects = {{"Gerbers", "placa.gtl", "contorno.gko"}, {"Excellon", "furos.drl"},
+                {"Geometry", "placa.gtl_iso"}, {"CNC Job", "placa.gtl_iso_cnc"}};
+        for (String[] group : objects) {
+            var category = new TreeItem<>(group[0]);
+            category.setExpanded(true);
+            for (int i = 1; i < group.length; i++) category.getChildren().add(new TreeItem<>(group[i]));
+            root.getChildren().add(category);
+        }
+        var tree = new javafx.scene.control.TreeView<>(root);
+        tree.setShowRoot(false);
+        tree.setId("window-project-tree");
+        var project = new Tab(I18n.text("ui.4c7877d7558f"), tree);
+        project.setId("window-project-tab");
+        var properties = new Tab(I18n.text("ui.ecaf3589f2b5"));
+        properties.setId("window-properties-tab");
+        var tool = new Tab(I18n.text("ui.c188272ba40c"));
+        tool.setId("window-tool-tab");
+        var left = new javafx.scene.control.TabPane(project, properties, tool);
+        left.setId("window-left-tabs");
+        left.getStyleClass().add("side-panel");
+        left.getTabs().forEach(tab -> tab.setClosable(false));
+        left.setPrefWidth(280);
+
+        var drawing = new Pane();
+        drawing.getStyleClass().add("viewport-placeholder");
+        drawing.setStyle("-fx-background-color: #1f2326;");
+        var boardShape = new Rectangle(150, 70, 230, 150);
+        boardShape.setFill(Color.web("#3c8d40", .55)); boardShape.setStroke(Color.web("#d9d9d9")); boardShape.setStrokeWidth(1.5);
+        drawing.getChildren().add(boardShape);
+        for (int i = 0; i < 5; i++) {
+            var trace = new Rectangle(170, 90 + i * 25, 120 + (i % 2) * 60, 6);
+            trace.setFill(Color.web("#c8a046"));
+            drawing.getChildren().add(trace);
+        }
+        var plotTab = new Tab("Plot Area", drawing);
+        plotTab.setClosable(false);
+        var center = new javafx.scene.control.TabPane(plotTab);
+        center.setId("window-plot");
+
+        var console = new javafx.scene.control.TextArea("[success] placa.gtl\n[success] furos.drl\n>>> ");
+        console.setEditable(false);
+        console.setPrefRowCount(3);
+        var bottom = new VBox(console);
+        bottom.setId("window-console");
+        bottom.getStyleClass().add("bottom-panel");
+        bottom.setPrefHeight(78);
+
+        var split = new javafx.scene.control.SplitPane(left, center);
+        split.setDividerPositions(.38);
+        var vertical = new javafx.scene.control.SplitPane(split, bottom);
+        vertical.setOrientation(javafx.geometry.Orientation.VERTICAL);
+        vertical.setDividerPositions(.78);
+
+        var status = new javafx.scene.layout.HBox(12, new Label(I18n.text("guide.window.status_sample")), new Label("MM"));
+        javafx.scene.layout.HBox.setHgrow(status.getChildren().getFirst(), javafx.scene.layout.Priority.ALWAYS);
+        ((Label) status.getChildren().getFirst()).setMaxWidth(Double.MAX_VALUE);
+        status.getStyleClass().add("status-bar");
+        status.setId("window-status");
+        status.setPadding(new Insets(3, 8, 3, 8));
+
+        var shell = new javafx.scene.layout.BorderPane(vertical);
+        shell.getStyleClass().add("app-shell");
+        shell.setTop(new VBox(menuBar, toolbar, tools));
+        shell.setBottom(status);
+        shell.setPrefSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        shell.setMinSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        return shell;
+    }
+
+    private static javafx.scene.control.Button iconButton(String icon) {
+        var button = new javafx.scene.control.Button(null, Icons.fromResource(icon, 16));
+        button.setFocusTraversable(false);
+        return button;
+    }
+
     /** Visible on screen: the node and every ancestor. */
     static boolean shown(Node node) {
         for (Node n = node; n != null; n = n.getParent()) if (!n.isVisible()) return false;
@@ -240,11 +358,17 @@ final class GuideFigures {
         prepare(panel, marked);
         var root = new StackPane(panel);
         root.getStyleClass().add("guide-figure-root");
+        boolean window = WINDOW.equals(figure);
+        // The window map gets a margin so badges sit beside menus, tabs and bars instead of over their text.
+        double padLeft = 30, padTop = window ? 28 : 0;
+        root.setPadding(new Insets(padTop, 0, 0, padLeft));
+        root.setAlignment(Pos.TOP_LEFT);
+        final double PANEL_WIDTH = (window ? WINDOW_WIDTH : GuideFigures.PANEL_WIDTH) + padLeft;
         var scene = new Scene(root, PANEL_WIDTH, 4000);
         scene.getStylesheets().setAll(host.getStylesheets());
         root.applyCss(); root.layout();
-        double height = Math.ceil(panel.prefHeight(PANEL_WIDTH));
-        root.resize(PANEL_WIDTH, height); panel.resize(PANEL_WIDTH, height);
+        double height = window ? WINDOW_HEIGHT + padTop : Math.ceil(panel.prefHeight(PANEL_WIDTH - padLeft));
+        root.resize(PANEL_WIDTH, height); panel.resize(PANEL_WIDTH - padLeft, height - padTop);
         root.applyCss(); root.layout();
 
         var boxes = new LinkedHashMap<String, Bounds>();
@@ -274,9 +398,19 @@ final class GuideFigures {
             Integer number = numbers.get(entry.getKey());
             var badge = badge(number == null ? "•" : number.toString());
             // Left of the control when there is room, so the badge never covers a value; else on its corner.
-            boolean outside = b.getMinX() >= 30;
-            double x = outside ? b.getMinX() - 27 : b.getMinX() - 12;
-            double y = (outside ? b.getMinY() + b.getHeight() / 2 - 11 : b.getMinY() - 12) - top;
+            String id = entry.getKey();
+            double x, y;
+            if (window && b.getHeight() > 120) {            // plot, side tabs: inside the top-right corner
+                x = b.getMaxX() - 28; y = b.getMinY() + 6;
+            } else if ((window && (id.startsWith("window-menu-") || id.endsWith("-tab")))
+                    || (panel.lookup("#" + id) instanceof RadioButton && b.getMinX() > 60)) { // above menus, tabs, inline radios
+                x = b.getMinX() + b.getWidth() / 2 - 11; y = b.getMinY() - 24;
+            } else if (b.getMinX() >= 30) {                  // left of the control, never over its value
+                x = b.getMinX() - 27; y = b.getMinY() + b.getHeight() / 2 - 11;
+            } else {
+                x = b.getMinX() - 12; y = b.getMinY() - 12;
+            }
+            y -= top;
             badge.setLayoutX(Math.max(0, x * scale));
             badge.setLayoutY(Math.max(0, y * scale));
             overlay.getChildren().addAll(outline, badge);

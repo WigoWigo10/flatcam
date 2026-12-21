@@ -2132,6 +2132,9 @@ final class MainWindow implements TclFlatcamHost {
                 chromeItem(I18n.text("ui.97a0fa0947ad"), "about32.png", () -> new AboutDialog(scene.getWindow(), currentTheme).showAndWait()),
                 chromeItem(I18n.text("ui.09997b84e8a8"), "code.png", this::runDemoJob));
 
+        // Shared with the guide's window map: "Mostrar na interface" finds the same ids here.
+        List<Menu> guided = List.of(fileMenu, editMenu, optionsMenu, viewMenu, objectsMenu, toolsMenu, helpMenu);
+        for (int i = 0; i < guided.size(); i++) guided.get(i).setId(GuideFigures.WINDOW_MENUS.get(i));
         return new MenuBar(fileMenu, editMenu, optionsMenu, viewMenu, objectsMenu, toolsMenu, helpMenu,
                 geometryEditorMenu);
     }
@@ -2213,6 +2216,7 @@ final class MainWindow implements TclFlatcamHost {
         cancelJobButton.setOnAction(e -> cancelDemoJob());
 
         ToolBar bar = new ToolBar();
+        bar.setId("window-toolbar");
         toolbarGroup(bar, TOOLBAR_FILE, false,
                 chromeButton(I18n.text("ui.f52dc2edecf0"), "flatcam_icon32.png", this::openGerberPrototype),
                 chromeButton(I18n.text("ui.17e7d1d04a6e"), "drill32.png", this::openExcellonPrototype),
@@ -2295,6 +2299,7 @@ final class MainWindow implements TclFlatcamHost {
 
     private ToolBar buildToolsToolBar() {
         ToolBar toolbar = new ToolBar();
+        toolbar.setId("window-tools-toolbar");
         addToolbarCommands(toolbar, LegacyUiManifest.TOOLS_PREPARATION);
         toolbar.getItems().add(new Separator());
         addToolbarCommands(toolbar, LegacyUiManifest.TOOLS_CAM);
@@ -2349,6 +2354,7 @@ final class MainWindow implements TclFlatcamHost {
         HBox bar = new HBox(6, feedback, statusControls.node(), unitsLabel, statusDot, activityLabel);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("status-bar");
+        bar.setId("window-status");
         return bar;
     }
 
@@ -2482,7 +2488,9 @@ final class MainWindow implements TclFlatcamHost {
         propertiesTab = new Tab(I18n.text("ui.ecaf3589f2b5"), propertiesContainer);
         toolTab = new Tab(I18n.text("ui.c188272ba40c"), centeredPlaceholder(I18n.text("ui.2bfeb04164a2")));
 
+        projectTab.setId("window-project-tab"); propertiesTab.setId("window-properties-tab"); toolTab.setId("window-tool-tab");
         leftTabs = new TabPane(projectTab, propertiesTab, toolTab);
+        leftTabs.setId("window-left-tabs");
         leftTabs.getTabs().forEach(tab -> tab.setClosable(false));
         leftTabs.getStyleClass().add("side-panel");
         leftTabs.setMinWidth(160);
@@ -8907,6 +8915,7 @@ final class MainWindow implements TclFlatcamHost {
         Tab plotAreaTab = new Tab("Plot Area", plotAreaView);
         plotAreaTab.setClosable(false);
         centerTabs.getTabs().add(plotAreaTab);
+        centerTabs.setId("window-plot");
         return centerTabs;
     }
 
@@ -8931,6 +8940,25 @@ final class MainWindow implements TclFlatcamHost {
         openAuxiliaryTab(I18n.text("ui.627e2a1aede0"), ShortcutListPanel::new);
     }
 
+    /** "Mostrar na interface" for the window map: brings the region forward and makes it pulse. */
+    private String showGuideWindowRegion(String id) {
+        Node root = scene == null ? null : scene.getRoot();
+        if (root == null) return I18n.text("guide.where.unavailable");
+        switch (id) {
+            case "window-project-tab" -> leftTabs.getSelectionModel().select(projectTab);
+            case "window-properties-tab" -> leftTabs.getSelectionModel().select(propertiesTab);
+            case "window-tool-tab" -> leftTabs.getSelectionModel().select(toolTab);
+            case "window-plot" -> centerTabs.getSelectionModel().select(0);
+            case "window-console" -> { if (consoleCollapsed) toggleConsole(true); }
+            default -> { }
+        }
+        if (sidebarCollapsed && id.startsWith("window-") && id.endsWith("-tab")) return I18n.text("guide.where.unavailable");
+        javafx.application.Platform.runLater(() -> {
+            if (!GuideFigures.spotlight(root, id) && id.endsWith("-tab")) GuideFigures.spotlight(root, "window-left-tabs");
+        });
+        return root.lookup("#" + id) != null || id.endsWith("-tab") ? null : I18n.text("guide.where.unavailable");
+    }
+
     void openHelpGuide() {
         for (Tab tab : centerTabs.getTabs()) if ("help-guide-tab".equals(tab.getId())) {
             centerTabs.getSelectionModel().select(tab); return;
@@ -8945,6 +8973,7 @@ final class MainWindow implements TclFlatcamHost {
      * Values, objects and files are not changed. Returns a message on failure.
      */
     private String showGuideControl(String figure, String controlId) {
+        if (GuideFigures.WINDOW.equals(figure)) return showGuideWindowRegion(controlId);
         if (GuideFigures.figureFor(figure) == null) return I18n.text("guide.where.unavailable");
         String probe = "#" + GuideFigures.probe(figure);
         Node content = toolTab.getContent();
@@ -10189,6 +10218,7 @@ final class MainWindow implements TclFlatcamHost {
 
         VBox panel = new VBox(progressRow, console);
         panel.getStyleClass().add("bottom-panel");
+        panel.setId("window-console");
         return panel;
     }
 

@@ -48,6 +48,43 @@ class HelpGuideFigureTest {
                 var content = ((ScrollPane) article.lookup("#guide-article")).getContent();
                 content.applyCss();
                 snapshot(content, "guide-" + topic + "-ICE_LIGHT.png", "#ffffff");
+                snapshot(article.lookup("#guide-figure-overview"), "guide-overview-" + topic + ".png", "#ffffff");
+            }
+            return null;
+        });
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"workflow", "import", "projects", "troubleshooting", "outline"})
+    void generalArticlesMarkRegionsOfTheMainWindow(String topic) throws Exception {
+        assertEquals(GuideFigures.WINDOW, GuideFigures.figureFor(topic));
+        String key = "guide.topic." + topic + ".steps";
+        List<String> reference = GuideFigures.marks(I18n.catalog(UiLanguage.PT_BR).get(key));
+        assertTrue(reference.size() >= 4, topic + " should mark window regions");
+        for (UiLanguage language : UiLanguage.values())
+            assertEquals(reference, GuideFigures.marks(I18n.catalog(language).get(key)), "markers must match pt-BR in " + language);
+        TerminalPanelTest.fx(() -> {
+            var map = GuideFigures.windowMap();
+            new Scene(new StackPane(map), GuideFigures.WINDOW_WIDTH, GuideFigures.WINDOW_HEIGHT);
+            map.applyCss(); map.layout();
+            var real = new MainWindow(new org.flatcam.app.job.JobExecutor(1)).createScene().getRoot();
+            real.applyCss(); real.layout();
+            for (String id : reference) {
+                var node = map.lookup("#" + id);
+                assertNotNull(node, topic + ": the window map lacks #" + id);
+                assertTrue(GuideFigures.shown(node), topic + ": #" + id + " hidden in the map");
+                assertNotNull(real.lookup("#" + id), topic + ": the real window lacks #" + id);
+            }
+            if (Boolean.getBoolean("flatcam.tests.snapshots")) {
+                var article = new HelpGuidePane(icon -> Icons.fromResource(icon, 16), (f, i) -> null);
+                var s = new Scene(article, 1100, 860);
+                ThemeOption.ICE_LIGHT.applyTo(s);
+                article.selectTopic(topic);
+                article.applyCss(); article.layout();
+                var content = ((ScrollPane) article.lookup("#guide-article")).getContent();
+                content.applyCss();
+                snapshot(content, "guide-" + topic + "-ICE_LIGHT.png", "#ffffff");
+                snapshot(article.lookup("#guide-figure-overview"), "guide-overview-" + topic + ".png", "#ffffff");
             }
             return null;
         });

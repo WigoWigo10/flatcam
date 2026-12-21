@@ -96,7 +96,7 @@ final class HelpGuidePane extends BorderPane {
         page.getChildren().addAll(label(topic.category(),"guide-muted"),label(topic.title(),"guide-title"),rich(topic.text("summary"),numbers));
         if(figure!=null && !numbers.isEmpty()) {
             // Overview: the real panel (current theme/language) with every numbered control of the steps.
-            VBox overview=new VBox(7,label(I18n.text("guide.figure.hint"),"guide-muted"),
+            VBox overview=new VBox(7,label(I18n.text(GuideFigures.WINDOW.equals(figure)?"guide.figure.hint_window":"guide.figure.hint"),"guide-muted"),
                     GuideFigures.view(figure,numbers,java.util.List.of(),.78));
             overview.setId("guide-figure-overview");section(page,"figure",overview);
         }
