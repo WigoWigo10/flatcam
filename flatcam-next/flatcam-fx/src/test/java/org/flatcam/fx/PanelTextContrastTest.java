@@ -127,7 +127,7 @@ class PanelTextContrastTest {
             shell.applyCss(); shell.layout();
             TableView<?> table = (TableView<?>) content.lookup(".table-view");
             CheckBox rest = (CheckBox) content.lookupAll(".check-box").stream()
-                    .filter(node -> ((CheckBox) node).getText().equals("Rest Machining")).findFirst().orElseThrow();
+                    .filter(node -> ((CheckBox) node).getText().equals(UiTerms.t("Rest Machining"))).findFirst().orElseThrow();
             for (boolean useRest : new boolean[]{false, true, false}) {
                 rest.setSelected(useRest);
                 for (boolean multiple : new boolean[]{false, true}) {
@@ -140,7 +140,7 @@ class PanelTextContrastTest {
                     int checked = 0;
                     for (Node node : captions) {
                         Labeled caption = (Labeled) node;
-                        if ("Connect".equals(caption.getText()) || "Margin (comum):".equals(caption.getText())) {
+                        if (UiTerms.t("Connect").equals(caption.getText()) || I18n.text("ui.cbbf33e45093").equals(caption.getText())) {
                             assertReadable(caption, background, theme + " / NCC / rest=" + useRest + " / multiple=" + multiple);
                             checked++;
                         }

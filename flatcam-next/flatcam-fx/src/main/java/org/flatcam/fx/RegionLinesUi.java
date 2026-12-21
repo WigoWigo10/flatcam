@@ -11,7 +11,7 @@ final class RegionLinesUi {
     static void configure(ComboBox<NccMethod> combo) {
         combo.setMinWidth(0);combo.setPrefWidth(180);combo.setMaxWidth(Double.MAX_VALUE);
         combo.setConverter(new StringConverter<>() {
-            @Override public String toString(NccMethod m){return m==null?"":I18n.caption(m.toString());}
+            @Override public String toString(NccMethod m){return m==null?"":UiTerms.t(I18n.caption(m.toString()));}
             @Override public NccMethod fromString(String value){return combo.getValue();}
         });
         Runnable help=()-> {

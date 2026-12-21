@@ -98,8 +98,8 @@ final class CutoutToolPanel {
                       Consumer<InternalCutoutToolPanel.Settings> onInternal) {
         boolean metric = "MM".equals(units);
 
-        RadioButton singleRadio = new RadioButton("Single");
-        RadioButton panelRadio = new RadioButton("Panel");
+        RadioButton singleRadio = new RadioButton(UiTerms.t("Single")); singleRadio.setId("cutout-kind-single");
+        RadioButton panelRadio = new RadioButton(UiTerms.t("Panel")); panelRadio.setId("cutout-kind-panel");
         ToolDescriptions.apply(singleRadio, I18n.text("ui.8da2f1a39d30"),
                 I18n.text("ui.cdb654060a78"));
         ToolDescriptions.apply(panelRadio, I18n.text("ui.2cb1fcb9f73a"),
@@ -109,7 +109,7 @@ final class CutoutToolPanel {
         panelRadio.setToggleGroup(kindGroup);
         singleRadio.setSelected(true);
 
-        CheckBox convexShapeCb = new CheckBox("Convex Shape");
+        CheckBox convexShapeCb = new CheckBox(UiTerms.t("Convex Shape")); convexShapeCb.setId("cutout-convex");
         convexShapeCb.setSelected(ToolDefaults.flag("cutout.convex"));
         CheckBox internalCuts = new CheckBox(I18n.text("ui.c0e44b2e3355"));
         internalCuts.setId("cutout-internal-cuts");
@@ -142,6 +142,11 @@ final class CutoutToolPanel {
         gapTypeCombo.getItems().addAll(GapType.values());
         gapTypeCombo.setValue(ToolDefaults.choice("cutout.gaptype", GapType.class));
         gapTypeCombo.setId("cutout-gap-type");
+        gapTypeCombo.setConverter(new javafx.util.StringConverter<>() { // display only
+            @Override public String toString(GapType type) { return type == null ? "" : UiTerms.t(switch (type) {
+                case BRIDGE -> "Bridge"; case THIN -> "Thin"; case M_BITES -> "M-Bites"; }); }
+            @Override public GapType fromString(String text) { return gapTypeCombo.getValue(); }
+        });
         thinZ.disableProperty().bind(gapTypeCombo.valueProperty().isNotEqualTo(GapType.THIN));
         TextField biteDiameterField = new TextField(ToolDefaults.text("cutout.bitediameter", metric));
         TextField biteSpacingField = new TextField(ToolDefaults.text("cutout.bitespacing", metric));
@@ -152,6 +157,12 @@ final class CutoutToolPanel {
         gapPatternCombo.getItems().addAll(GapPattern.values());
         gapPatternCombo.setValue(ToolDefaults.choice("cutout.gaps", GapPattern.class));
         gapPatternCombo.setId("cutout-gap-pattern");
+        gapPatternCombo.setConverter(new javafx.util.StringConverter<>() { // display only; saved values unchanged
+            @Override public String toString(GapPattern pattern) { return pattern == null ? "" : UiTerms.t(switch (pattern) {
+                case NONE -> "None"; case LR -> "2 (L/R)"; case TB -> "2 (T/B)"; case FOUR -> "4";
+                case TWO_LR -> "4 (2×L/R)"; case TWO_TB -> "4 (2×T/B)"; case EIGHT -> "8"; }); }
+            @Override public GapPattern fromString(String text) { return gapPatternCombo.getValue(); }
+        });
         ToolDescriptions.apply(gapPatternCombo, I18n.text("ui.63b0047e887c"),
                 I18n.text("ui.ca024fd61793"));
         ToolDescriptions.apply(gapSizeField, I18n.text("ui.114efec780f5"),
@@ -261,18 +272,18 @@ final class CutoutToolPanel {
         GridPane grid = new GridPane();
         grid.setHgap(8);
         grid.setVgap(6);
-        grid.addRow(0, new Label("Kind:"), new HBox(10, singleRadio, panelRadio));
-        grid.addRow(1, new Label("Convex Shape:"), convexShapeCb);
-        grid.addRow(2, new Label("Tool Dia:"), toolDiaField);
-        grid.addRow(3, new Label("Margin:"), marginField);
-        grid.addRow(4, new Label("Gap size:"), gapSizeField);
-        grid.addRow(5, new Label("Gaps:"), gapPatternCombo);
+        grid.addRow(0, new Label(UiTerms.t("Kind:")), new HBox(10, singleRadio, panelRadio));
+        grid.addRow(1, new Label(UiTerms.t("Convex Shape:")), convexShapeCb);
+        grid.addRow(2, new Label(UiTerms.t("Tool Dia:")), toolDiaField);
+        grid.addRow(3, new Label(UiTerms.t("Margin:")), marginField);
+        grid.addRow(4, new Label(UiTerms.t("Gap size:")), gapSizeField);
+        grid.addRow(5, new Label(UiTerms.t("Gaps:")), gapPatternCombo);
         grid.addRow(6, new Label(I18n.text("ui.5a96ffdb7ee4")), gapTypeCombo);
-        grid.addRow(7, new Label("M-Bites dia:"), biteDiameterField);
-        grid.addRow(8, new Label("M-Bites spacing:"), biteSpacingField);
+        grid.addRow(7, new Label(UiTerms.t("M-Bites dia:")), biteDiameterField);
+        grid.addRow(8, new Label(UiTerms.t("M-Bites spacing:")), biteSpacingField);
         grid.addRow(9, new Label(UiTerms.t("Cut Z:")), cutZ);
         grid.addRow(10, multiDepth, perPass);
-        grid.addRow(11, new Label("Thin Depth:"), thinZ);
+        grid.addRow(11, new Label(UiTerms.t("Thin Depth:")), thinZ);
         grid.add(internalCuts, 0, 12, 2, 1);
         for (TextField field : List.of(cutZ, perPass, thinZ)) { field.setMinWidth(0); field.setPrefColumnCount(7); }
 
@@ -304,7 +315,7 @@ final class CutoutToolPanel {
 
         Label workflowNote = new Label(I18n.text("ui.ee8fd6aaa02c"));
         workflowNote.setWrapText(true);
-        Label title = new Label("Cutout Tool");
+        Label title = new Label(UiTerms.t("Cutout Tool"));
         title.getStyleClass().add("tool-title");
         VBox box = new VBox(10,
                 title, new Label(I18n.text("ui.58d9bc7dde89") + units),

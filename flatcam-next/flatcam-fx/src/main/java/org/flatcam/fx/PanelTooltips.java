@@ -241,7 +241,7 @@ final class PanelTooltips {
             case "check validity", "verificar validade dos diametros" -> I18n.text("ui.5a756dcbcbb6");
             case "combine" -> I18n.text("ui.51eec4336df5");
             case "multi-depth" -> I18n.text("ui.0d20ffdbcfcc");
-            case "cut z", "cut z (nao v)" -> I18n.text("ui.f9bdd0393884") + LINEAR;
+            case "cut z", "cut z (nao v)", "profundidade de corte (nao v)" -> I18n.text("ui.f9bdd0393884") + LINEAR;
             case "travel z", "z de deslocamento" -> I18n.text("ui.dc3ffee94380") + LINEAR;
             case "focus/end z" -> I18n.text("ui.c5cedf78c41e") + LINEAR;
             case "feedrate z", "avanco z" -> I18n.text("ui.f6e1cad50dcc") + FEED;
@@ -282,7 +282,7 @@ final class PanelTooltips {
         if (List.of("NCC Tool", "Paint Tool").contains(context)) {
             switch (name) {
                 case "method", "metodo" : return I18n.text("ui.f1e1a3617f23");
-                case "margin (comum)", "margin", "margem" : return context.equals("NCC Tool")
+                case "margin (comum)", "margem (comum)", "margin", "margem" : return context.equals("NCC Tool")
                         ? I18n.text("ui.b9c15c9a9358") + LINEAR
                         : I18n.text("ui.fab7aa889bcb") + LINEAR;
                 case "offset", "copper offset" : return I18n.text("ui.bd769a9b9060");

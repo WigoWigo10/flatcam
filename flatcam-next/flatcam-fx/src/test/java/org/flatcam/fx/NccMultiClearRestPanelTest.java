@@ -39,7 +39,7 @@ class NccMultiClearRestPanelTest {
                 }
                 table.getItems().setAll(rows);table.getSelectionModel().selectAll();
                 ((Spinner<Double>)panel.lookup("#ncc-margin")).getValueFactory().setValue(2.0);
-                var rest=panel.lookupAll(".check-box").stream().filter(n->n instanceof CheckBox c&&c.getText().equals("Rest Machining"))
+                var rest=panel.lookupAll(".check-box").stream().filter(n->n instanceof CheckBox c&&c.getText().equals(UiTerms.t("Rest Machining")))
                         .map(CheckBox.class::cast).findFirst().orElseThrow();rest.setSelected(true);
                 ((CheckBox)panel.lookup("#ncc-rest-connect")).setSelected(true);
                 ((CheckBox)panel.lookup("#ncc-rest-contour")).setSelected(true);

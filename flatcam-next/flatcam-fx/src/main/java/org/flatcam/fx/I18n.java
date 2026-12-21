@@ -36,8 +36,11 @@ final class I18n {
     /** A registry tries its authored aliases first; translations can share a caption. */
     static List<String> sources(String caption) {
         if (caption == null) return List.of("");
-        String glossaryOriginal = UiTerms.original(caption);
-        if (language == UiLanguage.PT_BR) return glossaryOriginal == null ? List.of(caption) : List.of(caption, glossaryOriginal);
+        List<String> glossaryOriginals = UiTerms.originals(caption);
+        if (language == UiLanguage.PT_BR) {
+            var pt = new LinkedHashSet<String>(); pt.add(caption); pt.addAll(glossaryOriginals);
+            return List.copyOf(pt);
+        }
         var result = new LinkedHashSet<String>();
         result.add(caption);
         var sources = SOURCES.get(language);
@@ -56,7 +59,7 @@ final class I18n {
                 String base = caption.substring(0, caption.length() - suffix.length());
                 for (String original : sources.getOrDefault(base, List.of())) result.add(original + suffix);
             }
-        if (glossaryOriginal != null) result.add(glossaryOriginal);
+        result.addAll(glossaryOriginals);
         return List.copyOf(result);
     }
     /** Resolve a displayed choice within this command's own domain, preserving canonical aliases. */

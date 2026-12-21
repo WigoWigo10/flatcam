@@ -143,7 +143,7 @@ final class DoubleSidedToolPanel {
 
     static Node build(String units, Host host, Runnable onClose) {
         // --- objects to mirror ---
-        ListView<TreeItem<String>> objectList = new ListView<>();
+        ListView<TreeItem<String>> objectList = new ListView<>(); objectList.setId("sided-objects");
         objectList.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         objectList.setPrefHeight(130);
         objectList.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
@@ -154,7 +154,7 @@ final class DoubleSidedToolPanel {
             }
         });
         objectList.getItems().setAll(host.objects());
-        Button useSelection = new Button(I18n.text("ui.20e67b960b56"));
+        Button useSelection = new Button(I18n.text("ui.20e67b960b56")); useSelection.setId("sided-use-selection");
         useSelection.setOnAction(event -> {
             objectList.getSelectionModel().clearSelection();
             for (TreeItem<String> item : host.selectedObjects()) {
@@ -165,8 +165,8 @@ final class DoubleSidedToolPanel {
 
         // --- axis ---
         ToggleGroup axisGroup = new ToggleGroup();
-        RadioButton axisX = new RadioButton("X");
-        RadioButton axisY = new RadioButton("Y");
+        RadioButton axisX = new RadioButton("X"); axisX.setId("sided-axis-x");
+        RadioButton axisY = new RadioButton("Y"); axisY.setId("sided-axis-y");
         axisX.setToggleGroup(axisGroup);
         axisY.setToggleGroup(axisGroup);
         axisX.setSelected(true); // Python's tools_2sided_mirror_axis default
@@ -176,16 +176,16 @@ final class DoubleSidedToolPanel {
 
         // --- reference: box or point ---
         ToggleGroup referenceGroup = new ToggleGroup();
-        RadioButton boardReference = new RadioButton(I18n.text("ui.9ba550c9ee1d"));
-        RadioButton boxReference = new RadioButton(I18n.text("ui.a7b0fc2b8661"));
-        RadioButton pointReference = new RadioButton(I18n.text("ui.d6a379129f1f"));
+        RadioButton boardReference = new RadioButton(I18n.text("ui.9ba550c9ee1d")); boardReference.setId("sided-ref-board");
+        RadioButton boxReference = new RadioButton(I18n.text("ui.a7b0fc2b8661")); boxReference.setId("sided-ref-box");
+        RadioButton pointReference = new RadioButton(I18n.text("ui.d6a379129f1f")); pointReference.setId("sided-ref-point");
         boardReference.setToggleGroup(referenceGroup);
         boxReference.setToggleGroup(referenceGroup);
         pointReference.setToggleGroup(referenceGroup);
         boardReference.setSelected(true);
         boardReference.setTooltip(tooltip(I18n.text("ui.b375ccba9602")));
 
-        ComboBox<Object> boxObject = new ComboBox<>();
+        ComboBox<Object> boxObject = new ComboBox<>(); boxObject.setId("sided-box-object");
         boxObject.getItems().add(SELECTED_BOX);
         boxObject.getItems().addAll(host.objects());
         boxObject.getSelectionModel().selectFirst();
@@ -221,7 +221,7 @@ final class DoubleSidedToolPanel {
         CheckBox snapToDrills = new CheckBox(I18n.text("ui.00e05a97562b"));
         snapToDrills.setSelected(true);
         snapToDrills.setTooltip(tooltip(I18n.text("ui.7f6feda50770")));
-        Button pickOnPlot = new Button(I18n.text("ui.9f576afb4022"));
+        Button pickOnPlot = new Button(I18n.text("ui.9f576afb4022")); pickOnPlot.setId("sided-pick-point");
         Button useOrigin = new Button(I18n.text("ui.7b9afa8bda07"));
         useOrigin.setOnAction(event -> {
             pointX.setText("0.0");
@@ -235,9 +235,9 @@ final class DoubleSidedToolPanel {
         pointControls.managedProperty().bind(pointControls.visibleProperty());
 
         // --- mode ---
-        CheckBox asCopy = new CheckBox(I18n.text("ui.ac3ef9f9a5b0"));
+        CheckBox asCopy = new CheckBox(I18n.text("ui.ac3ef9f9a5b0")); asCopy.setId("sided-as-copy");
         asCopy.setTooltip(tooltip(I18n.text("ui.9f59f1720f0e")));
-        CheckBox showPreview = new CheckBox(I18n.text("ui.1d3636f2daf9"));
+        CheckBox showPreview = new CheckBox(I18n.text("ui.1d3636f2daf9")); showPreview.setId("sided-preview");
         showPreview.setSelected(true);
         CheckBox showContent = new CheckBox(I18n.text("ui.027000d59a96"));
         showContent.setSelected(true);
@@ -257,7 +257,7 @@ final class DoubleSidedToolPanel {
         errorLabel.setWrapText(true);
 
         // --- alignment holes ---
-        TextField diameter = new TextField(ToolDefaults.text("twosided.drilldia", "MM".equals(units)));
+        TextField diameter = new TextField(ToolDefaults.text("twosided.drilldia", "MM".equals(units))); diameter.setId("sided-drill-diameter");
         diameter.setPrefColumnCount(6);
         ToolDescriptions.apply(diameter, I18n.text("ui.a960ba09fea0"), I18n.text("ui.9edf8d93ddcb"));
         TextArea holesText = new TextArea();
@@ -266,7 +266,7 @@ final class DoubleSidedToolPanel {
         Label holesHint = new Label(I18n.text("ui.fe343a1eb1e8"));
         holesHint.setWrapText(true);
         holesText.setPrefRowCount(4);
-        Button pickHole = new Button(I18n.text("ui.82aea5c74288"));
+        Button pickHole = new Button(I18n.text("ui.82aea5c74288")); pickHole.setId("sided-pick-hole");
         Button clearHoles = new Button(I18n.text("ui.5585ca453806"));
         clearHoles.setOnAction(event -> holesText.clear());
 
@@ -369,7 +369,7 @@ final class DoubleSidedToolPanel {
             });
         });
 
-        Button mirrorButton = new Button(I18n.text("ui.292669cd836a"));
+        Button mirrorButton = new Button(I18n.text("ui.292669cd836a")); mirrorButton.setId("sided-mirror");
         mirrorButton.setMaxWidth(Double.MAX_VALUE);
         mirrorButton.setOnAction(event -> {
             try {
@@ -385,7 +385,7 @@ final class DoubleSidedToolPanel {
             }
         });
 
-        Button createHoles = new Button(I18n.text("ui.b7474bbdaf5e"));
+        Button createHoles = new Button(I18n.text("ui.b7474bbdaf5e")); createHoles.setId("sided-create-holes");
         createHoles.setMaxWidth(Double.MAX_VALUE);
         createHoles.setTooltip(tooltip(I18n.text("ui.eed2070143cf")));
         createHoles.setOnAction(event -> {
@@ -406,7 +406,7 @@ final class DoubleSidedToolPanel {
             }
         });
 
-        Button close = new Button(I18n.text("ui.0f2bd88ef0ac"));
+        Button close = new Button(I18n.text("ui.0f2bd88ef0ac")); close.setId("sided-close");
         close.setOnAction(event -> {
             host.cancelPick();
             host.preview(null, null, null, null, null);

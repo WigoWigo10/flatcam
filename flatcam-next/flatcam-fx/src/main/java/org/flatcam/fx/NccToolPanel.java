@@ -245,8 +245,8 @@ final class NccToolPanel {
         GridPane sourceGrid = new GridPane();
         sourceGrid.setHgap(8);
         sourceGrid.setVgap(6);
-        sourceGrid.addRow(0, new Label("Obj Type:"), new HBox(10, geometrySourceRadio, gerberSourceRadio));
-        sourceGrid.addRow(1, new Label("Object:"), sourceCombo);
+        sourceGrid.addRow(0, new Label(UiTerms.t("Obj Type:")), new HBox(10, geometrySourceRadio, gerberSourceRadio));
+        sourceGrid.addRow(1, new Label(UiTerms.t("Object:")), sourceCombo);
         GridPane.setHgrow(sourceCombo, Priority.ALWAYS);
         ObservableList<ToolRow> tools = FXCollections.observableArrayList(defaultTools(metric));
         Label toolError = new Label();
@@ -278,7 +278,7 @@ final class NccToolPanel {
                 setText(empty || item == null ? null : format(item));
             }
         });
-        TableColumn<ToolRow, ToolProfile> typeColumn = new TableColumn<>("TT");
+        TableColumn<ToolRow, ToolProfile> typeColumn = new TableColumn<>(UiTerms.t("TT"));
         typeColumn.setSortable(false);
         typeColumn.setCellValueFactory(cellData ->
                 new javafx.beans.property.SimpleObjectProperty<>(cellData.getValue().toolProfile));
@@ -319,7 +319,7 @@ final class NccToolPanel {
                 updating = false;
             }
         });
-        Label typeHeader = new Label("TT");
+        Label typeHeader = new Label(UiTerms.t("TT"));
         typeHeader.setTooltip(tooltip(I18n.text("ui.4b871aae50d5")));
         typeColumn.setText(null);
         typeColumn.setGraphic(typeHeader);
@@ -341,10 +341,10 @@ final class NccToolPanel {
         TextField newDiaField = newDiaSpinner.getEditor();
         newDiaSpinner.setMaxWidth(Double.MAX_VALUE);
         Tooltip.install(newDiaSpinner, tooltip(I18n.text("ui.0b8708c37cc4")));
-        Button addToolButton = new Button(I18n.text("ui.967bcf34a913"));
-        Button databaseButton = new Button(I18n.text("ui.70f253485ae9"));
-        Button optimalButton = new Button("Optimal");
-        Button removeToolButton = new Button(I18n.text("ui.a3037dc71a43"));
+        Button addToolButton = new Button(I18n.text("ui.967bcf34a913")); addToolButton.setId("ncc-add-tool");
+        Button databaseButton = new Button(I18n.text("ui.70f253485ae9")); databaseButton.setId("ncc-tools-database");
+        Button optimalButton = new Button(UiTerms.t("Optimal"));
+        Button removeToolButton = new Button(I18n.text("ui.a3037dc71a43")); removeToolButton.setId("ncc-remove-tool");
         removeToolButton.disableProperty().bind(Bindings.isEmpty(toolTable.getSelectionModel().getSelectedItems()));
         optimalButton.setDisable(!initialSource.gerber());
         optimalButton.setTooltip(tooltip(I18n.text("ui.3b5a8bb665b8")));
@@ -456,18 +456,18 @@ final class NccToolPanel {
         RadioButton isoRadio = radio("Isolation", operationGroup);
         clearRadio.setSelected(true);
         isoRadio.setDisable(!sourceCombo.getValue().gerber());
-        HBox operationRow = new HBox(10, new Label("Operation:"), clearRadio, isoRadio);
+        HBox operationRow = new HBox(10, new Label(UiTerms.t("Operation:")), clearRadio, isoRadio);
         operationRow.setAlignment(Pos.CENTER_LEFT);
         Tooltip operationHelp = tooltip(I18n.text("ui.91fe51cb6e7c"));
         clearRadio.setTooltip(operationHelp);
         isoRadio.setTooltip(operationHelp);
-        Label selectedToolTitle = sectionTitle("Parameters for: Tool 1");
+        Label selectedToolTitle = sectionTitle(UiTerms.t("Parameters for:") + " " + UiTerms.t("Tool") + " 1");
         Runnable updateOperation = () -> {
             List<ToolRow> selected = toolTable.getSelectionModel().getSelectedItems();
             int index = selected.isEmpty() ? -1 : tools.indexOf(selected.get(0));
-            selectedToolTitle.setText(selected.isEmpty() ? "Parameters for: No Tool Selected"
-                    : selected.size() > 1 ? "Parameters for: Multiple Tools"
-                    : "Parameters for: Tool " + (index + 1));
+            selectedToolTitle.setText(selected.isEmpty() ? UiTerms.t("Parameters for:") + " " + UiTerms.t("No Tool Selected")
+                    : selected.size() > 1 ? UiTerms.t("Parameters for:") + " " + UiTerms.t("Multiple Tools")
+                    : UiTerms.t("Parameters for:") + " " + UiTerms.t("Tool") + " " + (index + 1));
             NccOperation operation = selected.isEmpty() ? null : selected.get(0).operation;
             NccOperation firstOperation = operation;
             if (firstOperation != null && selected.stream().anyMatch(row -> row.operation != firstOperation))
@@ -496,7 +496,7 @@ final class NccToolPanel {
         RadioButton climbRadio = radio("Climb", millingGroup);
         RadioButton conventionalRadio = radio("Conventional", millingGroup);
         ("CONVENTIONAL".equals(ToolDefaults.choice("ncc.milling")) ? conventionalRadio : climbRadio).setSelected(true);
-        HBox millingRow = new HBox(10, new Label("Milling Type:"), climbRadio, conventionalRadio);
+        HBox millingRow = new HBox(10, new Label(UiTerms.t("Milling Type:")), climbRadio, conventionalRadio);
         millingRow.setAlignment(Pos.CENTER_LEFT);
         Tooltip millingHelp = tooltip(I18n.text("ui.93544b9520fc"));
         climbRadio.setTooltip(millingHelp);
@@ -509,6 +509,10 @@ final class NccToolPanel {
             boundaryKindCombo.getItems().add(BOUNDARY_REFERENCE);
         }
         boundaryKindCombo.setValue(BOUNDARY_ITSELF);
+        boundaryKindCombo.setConverter(new javafx.util.StringConverter<>() { // display only; values stay canonical
+            @Override public String toString(String kind) { return kind == null ? "" : UiTerms.t(I18n.caption(kind)); }
+            @Override public String fromString(String text) { return boundaryKindCombo.getValue(); }
+        });
         boundaryKindCombo.setTooltip(tooltip(
                 I18n.text("ui.e7ac5f0a04f3")));
         ComboBox<ReferenceCandidate> referenceCombo = new ComboBox<>();
@@ -542,7 +546,7 @@ final class NccToolPanel {
         HBox areaShapeRow = new HBox(8, rectangleShapeRadio, polygonShapeRadio);
         areaShapeRow.visibleProperty().bind(areaChosen);
         areaShapeRow.managedProperty().bind(areaChosen);
-        Button selectAreaButton = new Button(I18n.text("ui.8dff37d3d335"));
+        Button selectAreaButton = new Button(I18n.text("ui.8dff37d3d335")); selectAreaButton.setId("ncc-select-area");
         Label selectedAreaLabel = new Label(I18n.text("ui.cac5d8eecb7a"));
         selectedAreaLabel.setWrapText(true);
         areaShapeGroup.selectedToggleProperty().addListener((observable, oldShape, newShape) -> {
@@ -583,7 +587,7 @@ final class NccToolPanel {
         GridPane boundaryGrid = new GridPane();
         boundaryGrid.setHgap(8);
         boundaryGrid.setVgap(8);
-        boundaryGrid.addRow(0, new Label("Selection:"), boundaryKindCombo);
+        boundaryGrid.addRow(0, new Label(UiTerms.t("Selection:")), boundaryKindCombo);
         boundaryGrid.add(referenceCombo, 1, 1);
         boundaryGrid.add(areaShapeRow, 1, 2);
         boundaryGrid.add(selectAreaButton, 1, 3);
@@ -620,19 +624,19 @@ final class NccToolPanel {
         seedPolicyCombo.setPrefWidth(180);
         seedPolicyCombo.setMaxWidth(Double.MAX_VALUE);
         seedPolicyCombo.setTooltip(tooltip(I18n.text("ui.6e34de730a9a")));
-        CheckBox connectCb = new CheckBox("Connect");
+        CheckBox connectCb = new CheckBox(UiTerms.t("Connect"));
         connectCb.setId("ncc-connect");
         connectCb.setSelected(ToolDefaults.flag("ncc.connect"));
         connectCb.setTooltip(tooltip(I18n.text("ui.1fd4963c87ad")));
-        CheckBox contourCb = new CheckBox("Contour");
+        CheckBox contourCb = new CheckBox(UiTerms.t("Contour"));
         contourCb.setId("ncc-contour");
         contourCb.setSelected(ToolDefaults.flag("ncc.contour"));
         contourCb.setTooltip(tooltip(I18n.text("ui.ac74b4e42449")));
-        CheckBox offsetCb = new CheckBox("Copper offset");
+        CheckBox offsetCb = new CheckBox(UiTerms.t("Copper offset"));
         offsetCb.setTooltip(tooltip(I18n.text("ui.f5b84f21b169")));
         Spinner<Double> offsetSpinner = spinner(0, 10, 0, metric ? 0.1 : 0.01);
         TextField offsetField = offsetSpinner.getEditor();
-        CheckBox restCb = new CheckBox("Rest Machining");
+        CheckBox restCb = new CheckBox(UiTerms.t("Rest Machining")); restCb.setId("ncc-rest");
         restCb.setStyle("-fx-font-weight: bold;");
         restCb.setSelected(ToolDefaults.flag("ncc.rest"));
         restCb.setTooltip(tooltip(
@@ -754,13 +758,13 @@ final class NccToolPanel {
             }
         });
 
-        CheckBox restConnectCb = new CheckBox("Connect");
+        CheckBox restConnectCb = new CheckBox(UiTerms.t("Connect"));
         restConnectCb.setId("ncc-rest-connect");
         restConnectCb.setSelected(ToolDefaults.flag("ncc.connect"));
-        CheckBox restContourCb = new CheckBox("Contour");
+        CheckBox restContourCb = new CheckBox(UiTerms.t("Contour"));
         restContourCb.setId("ncc-rest-contour");
         restContourCb.setSelected(ToolDefaults.flag("ncc.contour"));
-        CheckBox restOffsetCb = new CheckBox("Copper offset");
+        CheckBox restOffsetCb = new CheckBox(UiTerms.t("Copper offset"));
         Spinner<Double> restOffsetSpinner = spinner(0, 10, 0, metric ? 0.1 : 0.01);
         TextField restOffsetField = restOffsetSpinner.getEditor();
         restOffsetSpinner.disableProperty().bind(restOffsetCb.selectedProperty().not());
@@ -778,8 +782,8 @@ final class NccToolPanel {
         GridPane grid = new GridPane();
         grid.setHgap(8);
         grid.setVgap(8);
-        grid.addRow(0, new Label("Overlap (%):"), overlapSpinner);
-        grid.addRow(1, new Label("Method:"), methodCombo);
+        grid.addRow(0, new Label(UiTerms.t("Overlap (%):")), overlapSpinner);
+        grid.addRow(1, new Label(UiTerms.t("Method:")), methodCombo);
         grid.addRow(2, new Label(I18n.text("ui.cbbf33e45093")), marginSpinner);
         grid.addRow(3, connectCb, contourCb);
         grid.addRow(4, offsetCb, offsetSpinner);
@@ -793,7 +797,7 @@ final class NccToolPanel {
         restGrid.add(restHint, 0, 1);
         restGrid.add(restSettingsGrid, 0, 2);
 
-        Button applyAllButton = new Button(I18n.text("ui.36c3d0d83bb8"));
+        Button applyAllButton = new Button(I18n.text("ui.36c3d0d83bb8")); applyAllButton.setId("ncc-apply-all");
         applyAllButton.setMaxWidth(Double.MAX_VALUE);
         applyAllButton.setWrapText(true);
         applyAllButton.disableProperty().bind(noSingleTool.or(Bindings.size(tools).lessThan(2)));
@@ -931,14 +935,14 @@ final class NccToolPanel {
         Button previewButton=new Button(I18n.text("cam.preview.paths"));previewButton.setId("ncc-preview-paths");previewButton.setMaxWidth(Double.MAX_VALUE);
         previewButton.setDisable(onPreview==null);previewButton.setOnAction(e->execute.accept(true));
         ToolDescriptions.apply(previewButton,previewButton.getText(),I18n.text("cam.preview.help"));
-        Button closeButton = new Button(I18n.text("ui.0f2bd88ef0ac"));
+        Button closeButton = new Button(I18n.text("ui.0f2bd88ef0ac")); closeButton.setId("ncc-close");
         closeButton.setMaxWidth(Double.MAX_VALUE);
         closeButton.setOnAction(e -> {invalidatePreview.run();onClose.run();});
 
         HBox orderRow = new HBox(8, new Label(I18n.text("ui.3b41aae0bd17")), noOrderRadio,
                 forwardOrderRadio, reverseOrderRadio);
         orderRow.setAlignment(Pos.CENTER_LEFT);
-        HBox diameterRow = new HBox(6, new Label("Tool Dia:"), newDiaSpinner, optimalButton);
+        HBox diameterRow = new HBox(6, new Label(UiTerms.t("Tool Dia:")), newDiaSpinner, optimalButton);
         diameterRow.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(newDiaSpinner, Priority.ALWAYS);
         HBox addRow = new HBox(6, addToolButton, databaseButton);
@@ -947,7 +951,7 @@ final class NccToolPanel {
         HBox.setHgrow(addToolButton, Priority.ALWAYS);
         HBox.setHgrow(databaseButton, Priority.ALWAYS);
         removeToolButton.setMaxWidth(Double.MAX_VALUE);
-        Button resetButton = new Button("Reset Tool");
+        Button resetButton = new Button(UiTerms.t("Reset Tool"));
         resetButton.setMaxWidth(Double.MAX_VALUE);
         resetButton.setOnAction(event -> {
             cancelArea.run();
@@ -977,7 +981,7 @@ final class NccToolPanel {
         HBox finalButtons = new HBox(6, resetButton, closeButton);
         HBox.setHgrow(resetButton, Priority.ALWAYS);
         HBox.setHgrow(closeButton, Priority.ALWAYS);
-        Label title = new Label("Non-Copper Clearing");
+        Label title = new Label(UiTerms.t("Non-Copper Clearing"));
         title.getStyleClass().add("tool-title");
         VBox box = new VBox(8, title, sourceGrid, new Separator(),
                 sectionTitle("Tools Table"), toolTable, orderRow, new Separator(),
@@ -1098,7 +1102,7 @@ final class NccToolPanel {
             var settings = p.settingsFor(diameter);
             text.append(number(diameter)).append(" ").append(result.source().units().toString().toLowerCase(java.util.Locale.ROOT)).append(" [")
                     .append(result.toolProfiles().getOrDefault(diameter, ToolProfile.C1)).append("] CLEAR: ")
-                    .append(I18n.caption(settings.method().toString())).append("; Overlap: ").append(number(settings.overlapFraction() * 100))
+                    .append(UiTerms.t(I18n.caption(settings.method().toString()))).append("; Overlap: ").append(number(settings.overlapFraction() * 100))
                     .append("%; Connect: ").append(yesNo(p.restMachining() ? p.connect() : settings.connect()))
                     .append("; Contour: ").append(yesNo(p.restMachining() ? p.contour() : settings.contour()))
                     .append("; Offset: ").append(p.restMachining() ? p.copperOffset() : settings.copperOffset())
@@ -1113,13 +1117,13 @@ final class NccToolPanel {
     }
 
     private static Label sectionTitle(String text) {
-        Label label = new Label(text);
+        Label label = new Label(UiTerms.t(text));
         label.getStyleClass().add("form-section-title");
         return label;
     }
 
     private static RadioButton radio(String text, ToggleGroup group) {
-        RadioButton button = new RadioButton(text);
+        RadioButton button = new RadioButton(UiTerms.t(text));
         button.setToggleGroup(group);
         return button;
     }

@@ -121,7 +121,7 @@ final class GeometryCncToolPanel {
             TableColumn<ToolRow, Number> diaColumn = new TableColumn<>(I18n.text("ui.7cd23abc62e0"));
             diaColumn.setCellValueFactory(cellData ->
                     new javafx.beans.property.SimpleDoubleProperty(tools.get(cellData.getValue().index()).toolDiameter()));
-            TableColumn<ToolRow, String> typeColumn = new TableColumn<>("TT");
+            TableColumn<ToolRow, String> typeColumn = new TableColumn<>(UiTerms.t("TT"));
             typeColumn.setCellValueFactory(cellData -> new javafx.beans.property.SimpleStringProperty(
                     tools.get(cellData.getValue().index()).toolProfile().name()));
             TableColumn<ToolRow, Boolean> includeColumn = new TableColumn<>(I18n.text("cnc.tools.include"));
@@ -266,16 +266,16 @@ final class GeometryCncToolPanel {
                 () -> preprocessor.getValue().description(), preprocessor.valueProperty()));
         Label zLabel = new Label();
         zLabel.textProperty().bind(javafx.beans.binding.Bindings.when(laser)
-                .then("Focus/End Z:").otherwise("Travel Z:"));
+                .then(UiTerms.t("Focus/End Z:")).otherwise(UiTerms.t("Travel Z:")));
         ToolDescriptions.apply(safeZField,I18n.text("ui.78d8c77120b9"),
                 I18n.text("ui.266bd35a9573"));
         Label powerLabel = new Label();
         powerLabel.textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(
                 () -> laser.get() || preprocessor.getValue() == GCodePreprocessor.REPETIER
-                        ? I18n.text("ui.1cfa5d669f35") : "Spindle RPM:", preprocessor.valueProperty()));
+                        ? I18n.text("ui.1cfa5d669f35") : UiTerms.t("Spindle RPM:"), preprocessor.valueProperty()));
         Label diameterLabel = new Label();
         diameterLabel.textProperty().bind(javafx.beans.binding.Bindings.when(laser)
-                .then("Spot Dia:").otherwise("Tool Dia:"));
+                .then(UiTerms.t("Spot Dia:")).otherwise(UiTerms.t("Tool Dia:")));
 
         GridPane grid = new GridPane();
         grid.setHgap(8);
@@ -288,16 +288,16 @@ final class GeometryCncToolPanel {
         grid.addRow(row++, new Label(I18n.text("ui.e69b3a0570e6")), cutDepthField);
         grid.addRow(row++, multiDepthCb, depthPerPassField);
         grid.addRow(row++,new Label(I18n.text("ui.fa4b5b467ada")),passStrategy);
-        grid.addRow(row++, new Label("Feed rate:"), feedField);
+        grid.addRow(row++, new Label(UiTerms.t("Feed rate:")), feedField);
         grid.addRow(row++, new Label(UiTerms.t("Feedrate Z:")), feedZField);
         grid.addRow(row++, dwellCb, dwellField);
         grid.addRow(row++, extraCb, extraField);
-        grid.addRow(row++, new Label("Tool Offset:"), offset);
-        grid.addRow(row++, new Label("Custom Offset:"), customOffset);
-        grid.addRow(row++, new Label("Feed rapids:"), rapidFeedField);
+        grid.addRow(row++, new Label(UiTerms.t("Tool Offset:")), offset);
+        grid.addRow(row++, new Label(UiTerms.t("Custom Offset:")), customOffset);
+        grid.addRow(row++, new Label(UiTerms.t("Feed rapids:")), rapidFeedField);
         grid.addRow(row++, powerLabel, spindleField);
         grid.add(pauseCheck, 0, row++, 2, 1);
-        grid.addRow(row, new Label("Preprocessor:"), preprocessor);
+        grid.addRow(row, new Label(UiTerms.t("Preprocessor:")), preprocessor);
 
         GeometryJobOptions savedPositions = defaults == null ? GeometryJobOptions.AUTOMATIC : defaults.jobOptions();
         var travelClearance = new ComboBox<org.flatcam.cam.gcode.GeometryTravelClearance>(
@@ -319,11 +319,11 @@ final class GeometryCncToolPanel {
         changeXY.setTooltip(new Tooltip(I18n.text("ui.ab78a163d37e")));
         GridPane positionGrid = new GridPane();
         positionGrid.setHgap(8); positionGrid.setVgap(8);
-        positionGrid.addRow(0, new Label("Start Z:"), startZ);
-        positionGrid.addRow(1, new Label("End Z:"), endZ);
-        positionGrid.addRow(2, new Label("End X,Y:"), endXY);
-        positionGrid.addRow(3, new Label("Tool change Z:"), changeZ);
-        positionGrid.addRow(4, new Label("Tool change X,Y:"), changeXY);
+        positionGrid.addRow(0, new Label(UiTerms.t("Start Z:")), startZ);
+        positionGrid.addRow(1, new Label(UiTerms.t("End Z:")), endZ);
+        positionGrid.addRow(2, new Label(UiTerms.t("End X,Y:")), endXY);
+        positionGrid.addRow(3, new Label(UiTerms.t("Tool change Z:")), changeZ);
+        positionGrid.addRow(4, new Label(UiTerms.t("Tool change X,Y:")), changeXY);
         positionGrid.addRow(5, new Label(I18n.text("ui.1c8ce5fc1687")), travelClearance);
         positionGrid.disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
                 () -> plotter.get() || roland.get() || preprocessor.getValue().requiresProbe(),preprocessor.valueProperty()));
@@ -428,7 +428,7 @@ final class GeometryCncToolPanel {
             GridPane vGrid = new GridPane();
             vGrid.setHgap(8);
             vGrid.setVgap(6);
-            vGrid.addRow(0, new Label("V-Tip Dia:"), tipDia);
+            vGrid.addRow(0, new Label(UiTerms.t("V-Tip Dia:")), tipDia);
             vGrid.addRow(1, new Label(I18n.text("ui.786b1219f43f")), tipAngle);
             VBox toolTip = new VBox(6, new Label(I18n.text("ui.10f99bd620cc") + (i + 1) + " - V-Tip"), vGrid, calculated);
             final int index = i;
@@ -552,7 +552,7 @@ final class GeometryCncToolPanel {
         closeButton.setMaxWidth(Double.MAX_VALUE);
         closeButton.setOnAction(e -> onClose.run());
 
-        Label title = new Label("Geometry -> CNC Job");
+        Label title = new Label("Geometry → CNC Job");
         title.getStyleClass().add("tool-title");
         VBox box = new VBox(10, title, new Label(I18n.text("ui.bd8a46133e9b") + units));
         if (defaults != null) {

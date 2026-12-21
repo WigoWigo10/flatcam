@@ -165,12 +165,12 @@ final class DrillGCodeToolPanel {
         TableColumn<ToolRow, String> numberColumn = column("#", row -> Integer.toString(row.id));
         numberColumn.setMinWidth(34);
         numberColumn.setMaxWidth(34);
-        TableColumn<ToolRow, String> diameterColumn = column("Diameter",
+        TableColumn<ToolRow, String> diameterColumn = column(UiTerms.t("Diameter"),
                 row -> String.format(java.util.Locale.ROOT, "%.4f", row.diameter));
-        TableColumn<ToolRow, String> drillsColumn = column("Drills",
+        TableColumn<ToolRow, String> drillsColumn = column(UiTerms.t("Drills"),
                 row -> row.drills == 0 ? "" : Integer.toString(row.drills));
         drillsColumn.setMinWidth(55);
-        TableColumn<ToolRow, String> slotsColumn = column("Slots",
+        TableColumn<ToolRow, String> slotsColumn = column(UiTerms.t("Slots"),
                 row -> row.slots == 0 ? "" : Integer.toString(row.slots));
         slotsColumn.setMinWidth(50);
         table.getColumns().addAll(numberColumn, diameterColumn, drillsColumn, slotsColumn);
@@ -193,7 +193,7 @@ final class DrillGCodeToolPanel {
             table.getItems().setAll(rows);
             table.setPrefHeight(Math.min(200, 32 + rows.size() * 27));
             table.getSelectionModel().selectAll();
-            totals.setText("Total Drills: " + image.totalDrills() + "     Total Slots: " + image.totalSlots());
+            totals.setText(UiTerms.t("Total Drills") + ": " + image.totalDrills() + "     " + UiTerms.t("Total Slots") + ": " + image.totalSlots());
         };
         updateRows.run();
         sourceCombo.valueProperty().addListener((observable, oldValue, value) -> {
@@ -201,9 +201,9 @@ final class DrillGCodeToolPanel {
         });
 
         ToggleGroup orderGroup = new ToggleGroup();
-        RadioButton noOrder = radio("No", orderGroup);
-        RadioButton forwardOrder = radio("Forward", orderGroup);
-        RadioButton reverseOrder = radio("Reverse", orderGroup);
+        RadioButton noOrder = radio(UiTerms.t("No"), orderGroup);
+        RadioButton forwardOrder = radio(UiTerms.t("Forward"), orderGroup);
+        RadioButton reverseOrder = radio(UiTerms.t("Reverse"), orderGroup);
         noOrder.setId("drill-order-no");
         forwardOrder.setId("drill-order-forward");
         reverseOrder.setId("drill-order-reverse");
@@ -215,7 +215,7 @@ final class DrillGCodeToolPanel {
         searchDb.setMaxWidth(Double.MAX_VALUE);
         searchDb.setTooltip(new Tooltip(I18n.text("ui.47d18835b254")));
 
-        Label selectedTitle = heading("Parameters for: Multiple Tools");
+        Label selectedTitle = heading(UiTerms.t("Parameters for:") + " " + UiTerms.t("Multiple Tools"));
         TextField cutZ = field(ToolDefaults.text("drilling.cutz", metric));
         TextField depthPerPass = field(ToolDefaults.text("drilling.depthperpass", metric));
         TextField travelZ = field(ToolDefaults.text("drilling.travelz", metric));
@@ -323,9 +323,9 @@ final class DrillGCodeToolPanel {
         Label spindleLabel = new Label(UiTerms.t("Spindle RPM:"));
         perTool.addRow(4, spindleLabel, spindle);
         perTool.addRow(5, dwell, dwellTime);
-        perTool.addRow(6, new Label("Offset Z:"), offsetZ);
+        perTool.addRow(6, new Label(UiTerms.t("Offset Z:")), offsetZ);
         perTool.addRow(7, drillSlots);
-        perTool.addRow(8, new Label("Drill slots overlap (%):"), slotOverlap);
+        perTool.addRow(8, new Label(UiTerms.t("Drill slots overlap (%):")), slotOverlap);
         perTool.addRow(9, slotLastHole);
         Label machiningNote = new Label(I18n.text("ui.1e81a796ab6e"));
         machiningNote.setWrapText(true);
@@ -401,7 +401,7 @@ final class DrillGCodeToolPanel {
             } catch (RuntimeException error) { feedback.setText(error.getMessage()); }
         });
 
-        CheckBox toolChange = new CheckBox("Tool change");
+        CheckBox toolChange = new CheckBox(UiTerms.t("Tool change"));
         toolChange.setId("drill-tool-change");
         toolChange.setSelected(initialSource.drillDefaults().values().stream()
                 .anyMatch(DrillGCodeParameters::pauseForToolChange));
@@ -455,7 +455,7 @@ final class DrillGCodeToolPanel {
                 () -> !toolChange.isSelected() && !preprocessor.getValue().automaticToolSelection()
                         || preprocessor.getValue().isRoland(), toolChange.selectedProperty(), preprocessor.valueProperty()));
         spindleLabel.textProperty().bind(Bindings.createStringBinding(
-                () -> preprocessor.getValue() == GCodePreprocessor.REPETIER ? I18n.text("ui.e6d6b7438e33") : "Spindle RPM:",
+                () -> preprocessor.getValue() == GCodePreprocessor.REPETIER ? I18n.text("ui.e6d6b7438e33") : UiTerms.t("Spindle RPM:"),
                 preprocessor.valueProperty()));
         preprocessor.setConverter(new StringConverter<>() {
             @Override public String toString(GCodePreprocessor value) {
@@ -505,13 +505,13 @@ final class DrillGCodeToolPanel {
         valueColumn.setHgrow(Priority.ALWAYS);
         common.getColumnConstraints().setAll(captionColumn, valueColumn);
         common.add(toolChange, 0, 0, 2, 1);
-        common.addRow(1, new Label("Tool change Z:"), toolChangeZ);
-        common.addRow(2, new Label("Tool change X,Y:"), toolChangeXY);
-        common.addRow(3, new Label("Start Z:"), startZ);
-        common.addRow(4, new Label("End move Z:"), endMoveZ);
-        common.addRow(5, new Label("End move X,Y:"), endMoveXY);
-        common.addRow(6, new Label("Preprocessor:"), preprocessor);
-        common.addRow(7, new Label("Feed rapids:"), rapidFeed);
+        common.addRow(1, new Label(UiTerms.t("Tool change Z:")), toolChangeZ);
+        common.addRow(2, new Label(UiTerms.t("Tool change X,Y:")), toolChangeXY);
+        common.addRow(3, new Label(UiTerms.t("Start Z:")), startZ);
+        common.addRow(4, new Label(UiTerms.t("End move Z:")), endMoveZ);
+        common.addRow(5, new Label(UiTerms.t("End move X,Y:")), endMoveXY);
+        common.addRow(6, new Label(UiTerms.t("Preprocessor:")), preprocessor);
+        common.addRow(7, new Label(UiTerms.t("Feed rapids:")), rapidFeed);
         common.add(profileHelp, 0, 8, 2, 1);
         var savedOptions = initialSource.cncSettings() == null ? null : initialSource.cncSettings().options();
         var exclusions = new CncExclusionEditor(savedOptions != null && savedOptions.exclusionsEnabled(),
@@ -592,7 +592,7 @@ final class DrillGCodeToolPanel {
                                 : reverseOrder.isSelected() ? DrillCncSettings.ToolOrder.REVERSE : DrillCncSettings.ToolOrder.NO));
             } catch (RuntimeException error) { errorLabel.setText(error.getMessage()); }
         });
-        Button reset = new Button("Reset Tool");
+        Button reset = new Button(UiTerms.t("Reset Tool"));
         reset.setMaxWidth(Double.MAX_VALUE);
         reset.setId("drill-reset");
         reset.setOnAction(event -> {
@@ -619,13 +619,13 @@ final class DrillGCodeToolPanel {
         close.setMaxWidth(Double.MAX_VALUE);
         close.setOnAction(event -> onClose.run());
 
-        Label title = heading("Drilling Tool");
+        Label title = heading(UiTerms.t("Drilling Tool"));
         title.getStyleClass().remove("form-section-title");
         title.getStyleClass().add("tool-title");
         VBox box = new VBox(8, title, heading("EXCELLON:"), sourceCombo,
                 new Separator(), table, totals, orderRow, searchDb, new Separator(),
                 selectedTitle, reviewNotice, perTool, machiningNote, applyAll, feedback, new Separator(),
-                heading("Common Parameters"), common, optimizeDrills, commonDb.view(), probe.view(), exclusions.view(), zInput.view(), errorLabel, generate, reset, close);
+                heading(UiTerms.t("Common Parameters")), common, optimizeDrills, commonDb.view(), probe.view(), exclusions.view(), zInput.view(), errorLabel, generate, reset, close);
         box.setPadding(new Insets(12));
         Runnable restoreCommon = () -> {
             commonDb.clear();

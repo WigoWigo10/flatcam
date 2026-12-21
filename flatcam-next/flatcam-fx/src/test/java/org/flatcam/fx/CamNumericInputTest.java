@@ -105,7 +105,7 @@ class CamNumericInputTest {
                 var contour = (CheckBox) form.lookup("#ncc-rest-contour");
                 assertFalse(connect.isSelected()); assertFalse(contour.isSelected());
                 connect.setSelected(true); contour.setSelected(true);
-                ((Button) nodes(form).stream().filter(n -> n instanceof Button b && b.getText().equals("Reset Tool")).findFirst().orElseThrow()).fire();
+                ((Button) nodes(form).stream().filter(n -> n instanceof Button b && b.getText().equals(UiTerms.t("Reset Tool"))).findFirst().orElseThrow()).fire();
                 assertFalse(connect.isSelected()); assertFalse(contour.isSelected());
                 return null;
             } finally { ToolDefaults.resetAll(); }

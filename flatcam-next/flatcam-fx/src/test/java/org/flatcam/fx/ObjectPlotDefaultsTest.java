@@ -137,7 +137,7 @@ class ObjectPlotDefaultsTest {
                 assertArrayEquals(session.plot.layerColors(original),session.plot.layerColors(copy)); assertFalse(session.plot.isLayerVisible(copy));
                 Node properties=(Node)invoke(session.host,"buildGerberPropertiesPanel",new Class<?>[]{TreeItem.class,GerberImage.class},original,image);
                 var root=new VBox(properties); new Scene(root); root.applyCss(); root.layout();
-                CheckBox follow=root.lookupAll(".check-box").stream().filter(n->n instanceof CheckBox c && c.getText().equals("Follow")).map(n->(CheckBox)n).findFirst().orElseThrow();
+                CheckBox follow=root.lookupAll(".check-box").stream().filter(n->n instanceof CheckBox c && c.getText().equals(UiTerms.t("Follow"))).map(n->(CheckBox)n).findFirst().orElseThrow();
                 follow.fire(); assertTrue(((java.util.Set<?>)field("gerberFollowItems").get(session.host)).contains(original));
                 assertEquals(Color.web("#AABBCC40"),session.plot.layerColors(original)[1]); assertFalse(session.plot.isLayerVisible(original));
                 follow.fire(); assertFalse(((java.util.Set<?>)field("gerberFollowItems").get(session.host)).contains(original));

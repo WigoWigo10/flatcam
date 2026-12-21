@@ -190,7 +190,7 @@ final class IsolationToolPanel {
                 updating = false;
             }
         });
-        Label typeHeader = new Label("TT");
+        Label typeHeader = new Label(UiTerms.t("TT"));
         typeHeader.setTooltip(new javafx.scene.control.Tooltip(
                 I18n.text("ui.024e111796be")));
         typeColumn.setText(null);
@@ -220,7 +220,7 @@ final class IsolationToolPanel {
         orderRow.setAlignment(Pos.CENTER_LEFT);
 
         Spinner<Double> diameterSpinner = spinner(0.0001, 10000, initialDiameter, metric ? 0.1 : 0.001);
-        Button optimalButton = new Button("Optimal");
+        Button optimalButton = new Button(UiTerms.t("Optimal"));
         optimalButton.setOnAction(event -> {
             SourceCandidate source = sourceCombo.getValue();
             optimalButton.setDisable(true);
@@ -238,9 +238,9 @@ final class IsolationToolPanel {
                 }
             }));
         });
-        Button addButton = new Button(I18n.text("ui.8f1fc115deb7"));
-        Button dbButton = new Button(I18n.text("ui.70f253485ae9"));
-        Button deleteButton = new Button(I18n.text("ui.a3037dc71a43"));
+        Button addButton = new Button(I18n.text("ui.8f1fc115deb7")); addButton.setId("isolation-add-tool");
+        Button dbButton = new Button(I18n.text("ui.70f253485ae9")); dbButton.setId("isolation-tools-database");
+        Button deleteButton = new Button(I18n.text("ui.a3037dc71a43")); deleteButton.setId("isolation-remove-tool");
         deleteButton.disableProperty().bind(Bindings.isEmpty(table.getSelectionModel().getSelectedItems()));
         addButton.setOnAction(event -> {
             if (!diameterEditor.commit()) return;
@@ -295,18 +295,18 @@ final class IsolationToolPanel {
         TableKeyboardActions.deleteWith(table, deleteButton);
 
         Spinner<Integer> passesSpinner = new Spinner<>(1, 999, ToolDefaults.integer("iso.passes"));
-        passesSpinner.setEditable(true);
+        passesSpinner.setEditable(true); passesSpinner.setId("isolation-passes");
         passesSpinner.setMinWidth(0);
         passesSpinner.setPrefWidth(125);
-        Spinner<Double> overlapSpinner = spinner(0, 99.9999, ToolDefaults.number("iso.overlap", metric), 0.1);
-        ComboBox<IsolationType> typeCombo = new ComboBox<>(FXCollections.observableArrayList(IsolationType.values()));
+        Spinner<Double> overlapSpinner = spinner(0, 99.9999, ToolDefaults.number("iso.overlap", metric), 0.1); overlapSpinner.setId("isolation-overlap");
+        ComboBox<IsolationType> typeCombo = new ComboBox<>(FXCollections.observableArrayList(IsolationType.values())); typeCombo.setId("isolation-type");
         typeCombo.setConverter(new StringConverter<>() {
             @Override public String toString(IsolationType value) {
                 if (value == null) return "";
                 return switch (value) {
-                    case BOTH -> "Full";
-                    case EXTERIOR -> "Ext";
-                    case INTERIOR -> "Int";
+                    case BOTH -> UiTerms.t("Full");
+                    case EXTERIOR -> UiTerms.t("Ext");
+                    case INTERIOR -> UiTerms.t("Int");
                 };
             }
             @Override public IsolationType fromString(String value) {
@@ -319,13 +319,13 @@ final class IsolationToolPanel {
             }
         });
         typeCombo.setValue(ToolDefaults.choice("iso.type", IsolationType.class));
-        Label parameterTitle = heading("Parameters for: Tool 1");
+        Label parameterTitle = heading(UiTerms.t("Parameters for:") + " " + UiTerms.t("Tool") + " 1");
         boolean[] loading = {false};
         Runnable loadSelected = () -> {
             List<ToolRow> selected = table.getSelectionModel().getSelectedItems();
-            parameterTitle.setText(selected.isEmpty() ? "Parameters for: No Tool Selected"
-                    : selected.size() > 1 ? "Parameters for: Multiple Tools"
-                    : "Parameters for: Tool " + (rows.indexOf(selected.get(0)) + 1));
+            parameterTitle.setText(selected.isEmpty() ? UiTerms.t("Parameters for:") + " " + UiTerms.t("No Tool Selected")
+                    : selected.size() > 1 ? UiTerms.t("Parameters for:") + " " + UiTerms.t("Multiple Tools")
+                    : UiTerms.t("Parameters for:") + " " + UiTerms.t("Tool") + " " + (rows.indexOf(selected.get(0)) + 1));
             if (selected.size() != 1) return;
             ToolRow row = selected.get(0);
             loading[0] = true;
@@ -359,7 +359,7 @@ final class IsolationToolPanel {
         passesSpinner.disableProperty().bind(notOne);
         overlapSpinner.disableProperty().bind(notOne);
         typeCombo.disableProperty().bind(notOne);
-        Button applyAll = new Button(I18n.text("ui.36c3d0d83bb8"));
+        Button applyAll = new Button(I18n.text("ui.36c3d0d83bb8")); applyAll.setId("isolation-apply-all");
         applyAll.setMaxWidth(Double.MAX_VALUE);
         applyAll.disableProperty().bind(notOne.or(Bindings.size(rows).lessThan(2)));
         applyAll.setOnAction(event -> {
@@ -375,21 +375,21 @@ final class IsolationToolPanel {
             } catch (RuntimeException error) { toolMessage.setText(error.getMessage()); }
         });
 
-        CheckBox combine = new CheckBox("Combine");
+        CheckBox combine = new CheckBox(UiTerms.t("Combine")); combine.setId("isolation-combine");
         combine.setSelected(ToolDefaults.flag("iso.combine"));
-        CheckBox checkValidity = new CheckBox("Check validity");
+        CheckBox checkValidity = new CheckBox(UiTerms.t("Check validity")); checkValidity.setId("isolation-check-validity");
         checkValidity.setSelected(ToolDefaults.flag("iso.checkvalidity"));
-        CheckBox rest = new CheckBox("Rest Machining");
+        CheckBox rest = new CheckBox(UiTerms.t("Rest Machining")); rest.setId("isolation-rest");
         rest.selectedProperty().addListener((observable, oldValue, selected) -> {
             for (RadioButton radio : List.of(noOrder, forwardOrder, reverseOrder)) radio.setDisable(selected);
             if (selected) reverseOrder.setSelected(true);
         });
-        CheckBox forcedRest = new CheckBox("Forced Rest");
+        CheckBox forcedRest = new CheckBox(UiTerms.t("Forced Rest")); forcedRest.setId("isolation-forced-rest");
         forcedRest.setSelected(ToolDefaults.flag("iso.forcedrest"));
         forcedRest.setTooltip(new javafx.scene.control.Tooltip(
                 I18n.text("ui.c125fdbcf4c8")));
         forcedRest.disableProperty().bind(rest.selectedProperty().not());
-        CheckBox follow = new CheckBox("Follow");
+        CheckBox follow = new CheckBox(UiTerms.t("Follow")); follow.setId("isolation-follow");
         follow.setTooltip(new javafx.scene.control.Tooltip(I18n.text("ui.22f90384c6ea")));
         follow.selectedProperty().addListener((observable, oldValue, selected) -> {
             if (selected) rest.setSelected(false);
@@ -416,8 +416,8 @@ final class IsolationToolPanel {
         Geometry[] drawnMask = {null};
         Label areaStatus = new Label(I18n.text("ui.879fdcfb4ac8"));
         areaStatus.setWrapText(true);
-        Button rectangle = new Button(I18n.text("ui.621a0dc21651"));
-        Button polygon = new Button(I18n.text("ui.461bcb5515d9"));
+        Button rectangle = new Button(I18n.text("ui.621a0dc21651")); rectangle.setId("isolation-area-rectangle");
+        Button polygon = new Button(I18n.text("ui.461bcb5515d9")); polygon.setId("isolation-area-polygon");
         for (Button button : List.of(rectangle, polygon)) {
             button.setMaxWidth(Double.MAX_VALUE);
             button.setOnAction(event -> {
@@ -452,10 +452,10 @@ final class IsolationToolPanel {
         advancedGrid.addRow(0, rest, follow);
         advancedGrid.addRow(1, forcedRest);
         GridPane.setColumnSpan(forcedRest, 2);
-        advancedGrid.addRow(2, new Label("Isolation Type:"), typeCombo);
+        advancedGrid.addRow(2, new Label(UiTerms.t("Isolation Type:")), typeCombo);
         advancedGrid.addRow(3, new Label(I18n.text("ui.29e8404da5f4")), exceptionCombo);
         VBox advancedBox = new VBox(8, advancedGrid, rectangle, polygon, clearArea, areaStatus);
-        TitledPane advanced = new TitledPane(I18n.text("ui.bd998143da98"), advancedBox);
+        TitledPane advanced = new TitledPane(I18n.text("ui.bd998143da98"), advancedBox); advanced.setId("isolation-advanced");
         advanced.setExpanded(false);
         advanced.setAnimated(false);
 
@@ -502,7 +502,7 @@ final class IsolationToolPanel {
                         Map.copyOf(machining)));
             } catch (RuntimeException error) { errorLabel.setText(error.getMessage()); }
         });
-        Button reset = new Button("Reset Tool");
+        Button reset = new Button(UiTerms.t("Reset Tool")); reset.setId("isolation-reset");
         reset.setMaxWidth(Double.MAX_VALUE);
         reset.setOnAction(event -> {
             cancelArea.run();
@@ -524,10 +524,10 @@ final class IsolationToolPanel {
             errorLabel.setText("");
             loadSelected.run();
         });
-        Button close = new Button(I18n.text("ui.0f2bd88ef0ac"));
+        Button close = new Button(I18n.text("ui.0f2bd88ef0ac")); close.setId("isolation-close");
         close.setMaxWidth(Double.MAX_VALUE);
         close.setOnAction(event -> onClose.run());
-        HBox newDiaRow = new HBox(6, new Label("Tool Dia:"), diameterSpinner, optimalButton);
+        HBox newDiaRow = new HBox(6, new Label(UiTerms.t("Tool Dia:")), diameterSpinner, optimalButton);
         newDiaRow.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(diameterSpinner, Priority.ALWAYS);
         HBox addRow = new HBox(6, addButton, dbButton);
@@ -538,8 +538,8 @@ final class IsolationToolPanel {
         GridPane parametersGrid = new GridPane();
         parametersGrid.setHgap(8);
         parametersGrid.setVgap(8);
-        parametersGrid.addRow(0, new Label("Passes:"), passesSpinner);
-        parametersGrid.addRow(1, new Label("Overlap (%):"), overlapSpinner);
+        parametersGrid.addRow(0, new Label(UiTerms.t("Passes:")), passesSpinner);
+        parametersGrid.addRow(1, new Label(UiTerms.t("Overlap (%):")), overlapSpinner);
         Label title = heading("Isolation Tool");
         title.getStyleClass().remove("form-section-title");
         title.getStyleClass().add("tool-title");
@@ -560,13 +560,13 @@ final class IsolationToolPanel {
     }
 
     private static Label heading(String title) {
-        Label label = new Label(title);
+        Label label = new Label(UiTerms.t(title));
         label.getStyleClass().add("form-section-title");
         return label;
     }
 
     private static RadioButton radio(String title, ToggleGroup group) {
-        RadioButton button = new RadioButton(title);
+        RadioButton button = new RadioButton(UiTerms.t(title));
         button.setToggleGroup(group);
         return button;
     }
