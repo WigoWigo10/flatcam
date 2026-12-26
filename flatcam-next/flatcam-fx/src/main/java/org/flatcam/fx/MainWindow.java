@@ -9698,6 +9698,76 @@ final class MainWindow implements TclFlatcamHost {
         });
     }
 
+    /** Python's TclCommandPaint: all polygons, the one under a point, or the part inside a reference object. */
+    @Override
+    public String paint(String sourceName, PaintRequest request, String outname) throws TclException {
+        requireWorkerCommand();
+        TclSource source = tclSource(sourceName);
+        if (source.kind() != Kind.GERBER && source.kind() != Kind.GEOMETRY)
+            throw new TclException("Expected a Gerber or Geometry object, got: " + sourceName);
+        boolean metric = "MM".equalsIgnoreCase(source.units());
+        PaintParameters params;
+        try {
+            List<Double> tools = request.toolDiameters();
+            if (tools == null) {
+                tools = new ArrayList<>();
+                for (String part : ToolDefaults.text("paint.tooldia", metric).split(","))
+                    if (!part.isBlank()) tools.add(Double.parseDouble(part.trim()));
+            }
+            double overlap = request.overlapPercent() != null ? request.overlapPercent()
+                    : Double.parseDouble(ToolDefaults.text("paint.overlap", metric));
+            double offset = request.offset() != null ? request.offset()
+                    : Double.parseDouble(ToolDefaults.text("paint.margin", metric));
+            NccMethod method = request.method() != null ? request.method()
+                    : NccMethod.valueOf(ToolDefaults.text("paint.method", metric));
+            boolean connect = request.connect() != null ? request.connect()
+                    : Boolean.parseBoolean(ToolDefaults.text("paint.connect", metric));
+            boolean contour = request.contour() != null ? request.contour()
+                    : Boolean.parseBoolean(ToolDefaults.text("paint.contour", metric));
+            NccOrder order = request.order() != null ? request.order()
+                    : NccOrder.valueOf(ToolDefaults.text("paint.order", metric));
+            params = new PaintParameters(tools, overlap / 100.0, offset, method, connect, contour, order, false);
+        } catch (IllegalArgumentException invalid) {
+            throw new TclException("Invalid paint parameters: " + invalid.getMessage());
+        }
+        Geometry area = source.geometry();
+        TclSource box = null;
+        if (request.single() != null) {
+            var point = CNC_GEOMETRY_FACTORY.createPoint(new Coordinate(request.single()[0], request.single()[1]));
+            Geometry hit = null;
+            for (int i = 0; area != null && i < area.getNumGeometries() && hit == null; i++) {
+                Geometry part = area.getGeometryN(i);
+                if (part.getDimension() == 2 && part.covers(point)) hit = part;
+            }
+            if (hit == null) throw new TclException("Could not find a Polygon at the specified location.");
+            area = hit;
+        } else if (!request.all()) {
+            box = tclSource(request.boxName());
+            Geometry reference = box.geometry();
+            if (reference == null || reference.isEmpty())
+                throw new TclException("The reference object is empty: " + request.boxName());
+            Geometry region = reference.getDimension() == 2 ? reference.union() : reference.getEnvelope();
+            area = area.intersection(region);
+        }
+        TclExecution.phase(I18n.text("ui.1ad65b51bd48"));
+        NccResult result;
+        try {
+            result = NccGenerator.paint(source.units(), area, params, TclExecution.cancellation(),
+                    TclExecution.progress(I18n.text("ui.1ad65b51bd48")));
+        } catch (IllegalArgumentException invalid) { throw new TclException(invalid.getMessage()); }
+        if (result.isEmpty()) throw new TclException(I18n.text("ui.e06fe2d2f5dd"));
+        List<ToolGeometry> tools = result.toolResults().stream().filter(tool -> !tool.isEmpty())
+                .map(tool -> new ToolGeometry(tool.toolDiameter(), tool.geometry(), ToolProfile.C1)).toList();
+        TclSource checkedBox = box;
+        return TclExecution.onFx(() -> {
+            checkTclSource(source);
+            if (checkedBox != null) checkTclSource(checkedBox);
+            String actual = uniqueDerivedName(outname);
+            addGeometryToProject(actual, sourceName, source.units(), result.geometry(), true, tools);
+            return actual;
+        });
+    }
+
     /** camlib's solid_geometry.append: keep the existing parts and add the new one, without a union. */
     private static Geometry appendShape(Geometry existing, Geometry shape) {
         List<Geometry> parts = new ArrayList<>();

@@ -175,4 +175,17 @@ interface TclFlatcamHost {
     default String openGcode(Path file, String outname) throws IOException, TclException {
         throw new TclException("Opening G-code is not available in this session.");
     }
+
+    /**
+     * Python's paint request. Null values take the Paint Tool defaults. Exactly one area mode: {@code all},
+     * {@code single} (a point inside the polygon to paint) or {@code boxName} (paint only inside that object).
+     */
+    record PaintRequest(List<Double> toolDiameters, Double overlapPercent, Double offset,
+                        org.flatcam.cam.ncc.NccMethod method, Boolean connect, Boolean contour,
+                        org.flatcam.cam.ncc.NccOrder order, boolean all, double[] single, String boxName) { }
+
+    /** Python's paint: fills polygons of a Gerber or Geometry with toolpaths. Returns the published name. */
+    default String paint(String sourceName, PaintRequest request, String outname) throws TclException {
+        throw new TclException("Painting is not available in this session.");
+    }
 }

@@ -52,6 +52,7 @@ final class TclFlatcamCommands {
         registerIsolate(interpreter);
         registerCutout(interpreter);
         registerNcc(interpreter);
+        registerPaint(interpreter);
         registerCncjob(interpreter);
         registerDrillcncjob(interpreter);
         registerExportGcode(interpreter);
@@ -657,6 +658,72 @@ final class TclFlatcamCommands {
         };
         interpreter.register("ncc", ncc);
         interpreter.register("ncc_clear", ncc);
+    }
+
+    /** Python's TclCommandPaint: -all, -single x,y or -box obj; omitted options take the Paint Tool defaults. */
+    private void registerPaint(TclInterpreter interpreter) {
+        interpreter.register("paint", (interp, words) -> {
+            TclArgs args = TclArgs.parse(words);
+            if (args.positionalCount() < 1) throw new TclException("Expected the name of the object to paint.");
+            String name = args.positional(0);
+            args.rejectUnknownOptions(java.util.Set.of("tooldia", "overlap", "order", "offset", "method",
+                    "connect", "contour", "all", "single", "ref", "box", "outname"));
+            List<Double> tools = null;
+            if (args.has("tooldia")) {
+                tools = new ArrayList<>();
+                for (String part : args.requireOption("tooldia").split(",")) {
+                    if (part.isBlank()) continue;
+                    try { tools.add(Double.parseDouble(part.trim())); }
+                    catch (NumberFormatException bad) { throw new TclException("Invalid tool diameter: " + part); }
+                }
+                if (tools.isEmpty()) throw new TclException("tooldia must list at least one diameter");
+            }
+            Double overlap = args.has("overlap") ? args.doubleOrDefault("overlap", 0) : null;
+            Double offset = args.has("offset") ? args.doubleOrDefault("offset", 0) : null;
+            NccMethod method = null;
+            if (args.has("method")) {
+                String text = args.requireOption("method").toLowerCase(java.util.Locale.ROOT);
+                method = switch (text) {
+                    case "standard" -> NccMethod.STANDARD;
+                    case "seed" -> NccMethod.SEED;
+                    case "lines" -> NccMethod.LINES;
+                    case "laser_lines" -> throw new TclException("Method 'laser_lines' needs Gerber apertures and is not available.");
+                    default -> NccMethod.COMBO;
+                };
+            }
+            org.flatcam.cam.ncc.NccOrder order = null;
+            if (args.has("order")) {
+                String text = args.requireOption("order").toLowerCase(java.util.Locale.ROOT);
+                order = switch (text) {
+                    case "no" -> org.flatcam.cam.ncc.NccOrder.NONE;
+                    case "fwd" -> org.flatcam.cam.ncc.NccOrder.FORWARD;
+                    case "rev" -> org.flatcam.cam.ncc.NccOrder.REVERSE;
+                    default -> throw new TclException("Option order can be 'no', 'fwd' or 'rev', got '" + text + "'.");
+                };
+            }
+            Boolean connect = args.has("connect") ? args.booleanOrDefault("connect", false) : null;
+            Boolean contour = args.has("contour") ? args.booleanOrDefault("contour", false) : null;
+            boolean all = args.isPresent("all");
+            double[] single = null;
+            String box = null;
+            if (!all && args.has("single")) {
+                String[] xy = args.requireOption("single").split(",");
+                try {
+                    if (xy.length != 2) throw new NumberFormatException();
+                    single = new double[] {Double.parseDouble(xy[0].trim()), Double.parseDouble(xy[1].trim())};
+                } catch (NumberFormatException bad) {
+                    throw new TclException("Expected a tuple value like -single 3.2,0.1.");
+                }
+            } else if (!all && args.has("box")) {
+                box = args.requireOption("box");
+            } else if (!all) {
+                throw new TclException("None of the following args: 'box', 'single', 'all' were used. Paint failed.");
+            }
+            String outname = args.optionOrDefault("outname", name + "_paint");
+            var request = new TclFlatcamHost.PaintRequest(tools, overlap, offset, method, connect, contour, order,
+                    all, single, box);
+            return creationResult(outname, host.paint(name, request, outname));
+        });
     }
 
     /**

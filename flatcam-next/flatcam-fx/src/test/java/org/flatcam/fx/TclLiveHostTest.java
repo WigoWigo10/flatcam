@@ -350,6 +350,28 @@ class TclLiveHostTest {
         }
     }
 
+    @Test void paintFillsAllOneOrTheReferencedPolygons() throws Exception {
+        try (Session session = new Session()) {
+            session.eval("new_geometry pads; add_rectangle pads 0 0 10 10; add_rectangle pads 20 0 30 10");
+            session.eval("paint pads -all -tooldia 1 -overlap 20 -method standard");
+            Geometry all = session.host.geometryOf("pads_paint").orElseThrow();
+            assertTrue(all.getEnvelopeInternal().getMinX() < 5 && all.getEnvelopeInternal().getMaxX() > 25, all.getEnvelopeInternal().toString());
+            session.eval("paint pads -single 25,5 -tooldia 1 -outname right");
+            var right = session.host.geometryOf("right").orElseThrow().getEnvelopeInternal();
+            assertTrue(right.getMinX() >= 20, right.toString());
+            var miss = assertThrows(TclException.class, () -> session.eval("paint pads -single 15,5 -tooldia 1"));
+            assertTrue(miss.getMessage().contains("Could not find a Polygon"), miss.getMessage());
+            session.eval("new_geometry window; add_rectangle window -1 -1 5 11");
+            session.eval("paint pads -box window -tooldia 1 -outname boxed");
+            var boxed = session.host.geometryOf("boxed").orElseThrow().getEnvelopeInternal();
+            assertTrue(boxed.getMaxX() <= 5, boxed.toString());
+            var none = assertThrows(TclException.class, () -> session.eval("paint pads -tooldia 1"));
+            assertTrue(none.getMessage().contains("None of the following args"), none.getMessage());
+            assertThrows(TclException.class, () -> session.eval("paint pads -single 3.2 -tooldia 1"));
+            assertThrows(TclException.class, () -> session.eval("paint pads -all -method laser_lines"));
+        }
+    }
+
     @Test void openSvgDxfAndGcodeCreateObjectsInTheSession(@TempDir Path directory) throws Exception {
         try (Session session = new Session()) {
             Path svg = directory.resolve("logo.svg");
