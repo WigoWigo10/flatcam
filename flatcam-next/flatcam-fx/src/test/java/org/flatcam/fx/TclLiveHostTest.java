@@ -293,6 +293,49 @@ class TclLiveHostTest {
         });
     }
 
+    @Test void primitivesAppendToTheGeometryAndItsFirstToolWithoutAUnion() throws Exception {
+        try (Session session = new Session()) {
+            session.eval("new_geometry shapes");
+            session.eval("add_rectangle shapes 0 0 10 10; add_rectangle shapes 5 5 15 15; add_polyline shapes 0 20 10 20; add_circle shapes 30 0 2");
+            Object entry = version(session, "shapes");
+            Geometry geometry = value(entry, "geometry", Geometry.class);
+            assertEquals(4, geometry.getNumGeometries(), "camlib appends each shape; overlapping rectangles stay separate");
+            assertEquals(200 + Math.PI * 4, geometry.getArea(), 0.01);
+            assertNull(value(entry, "machiningTarget", Object.class));
+            Path drill = Files.createTempFile("tcl-primitive", ".drl");
+            try {
+                Files.writeString(drill, "M48\nMETRIC,TZ\nT01C0.8\n%\nT01\nX001000Y001000\nM30\n");
+                session.host.openExcellon(drill, "holes");
+            } finally { Files.deleteIfExists(drill); }
+            var wrongKind = assertThrows(TclException.class, () -> session.eval("add_circle holes 0 0 1"));
+            assertTrue(wrongKind.getMessage().contains("Expected Geometry"), wrongKind.getMessage());
+            assertThrows(TclException.class, () -> session.eval("add_circle missing 0 0 1"));
+        }
+    }
+
+    @Test void openSvgDxfAndGcodeCreateObjectsInTheSession(@TempDir Path directory) throws Exception {
+        try (Session session = new Session()) {
+            Path svg = directory.resolve("logo.svg");
+            Files.writeString(svg, "<svg xmlns='http://www.w3.org/2000/svg' width='20mm' height='10mm' viewBox='0 0 20 10'>"
+                    + "<rect x='1' y='1' width='8' height='8'/></svg>");
+            Path dxf = directory.resolve("edge.dxf");
+            Files.writeString(dxf, "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n10\n21\n0\n0\nENDSEC\n0\nEOF\n");
+            Path gcode = directory.resolve("job.nc");
+            Files.writeString(gcode, "G21\nG90\nG0 Z2\nG0 X0 Y0\nG1 Z-0.1 F50\nG1 X10 Y0 F100\nG0 Z2\nM2\n");
+            session.eval("open_svg {" + svg + "}");
+            session.eval("import_svg {" + svg + "} -type gerber -outname copper");
+            session.eval("open_dxf {" + dxf + "}");
+            session.eval("open_gcode {" + gcode + "} -outname job");
+            assertTrue(session.host.objectNames().containsAll(List.of("logo.svg", "copper", "edge.dxf", "job")),
+                    session.host.objectNames().toString());
+            assertEquals(TclFlatcamHost.Kind.GERBER, session.host.kindOf("copper").orElseThrow());
+            assertEquals(TclFlatcamHost.Kind.GEOMETRY, session.host.kindOf("edge.dxf").orElseThrow());
+            assertEquals(TclFlatcamHost.Kind.CNC_JOB, session.host.kindOf("job").orElseThrow());
+            assertEquals(64, session.host.geometryOf("copper").orElseThrow().getArea(), 1e-6);
+            assertThrows(TclException.class, () -> session.eval("open_svg {" + directory.resolve("none.svg") + "}"));
+        }
+    }
+
     @Test void nativeProjectRestoresAllKindsAndPresentation(@TempDir Path directory) throws Exception {
         Path file = directory.resolve("complete project.fcnproj"); ProjectFileIO.save(fixture(directory), file);
         byte[] before = Files.readAllBytes(file);

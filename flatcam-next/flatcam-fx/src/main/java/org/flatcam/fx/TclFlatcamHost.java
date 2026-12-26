@@ -137,4 +137,22 @@ interface TclFlatcamHost {
      * ascending diameter order (Python's {@code order='fwd'}). Returns the published (possibly suffixed) name.
      */
     String drillcncjob(String sourceName, String outname, TclDrillRequest request) throws TclException;
+
+    /**
+     * Python's add_circle/add_rectangle/add_polygon/add_polyline: appends {@code shape} to an existing
+     * Geometry, both to its solid geometry and to its first tool (camlib's tool 1). Returns nothing.
+     */
+    default void addPrimitive(String geometryName, Geometry shape) throws TclException {
+        throw new TclException("Adding shapes is not available in this session.");
+    }
+
+    /** Python's open_svg/import_svg/open_dxf: imports a drawing as Geometry or Gerber in the session units. */
+    default String openDrawing(Path file, boolean dxf, boolean asGerber, String outname) throws IOException, TclException {
+        throw new TclException("Opening drawings is not available in this session.");
+    }
+
+    /** Python's open_gcode: reads a G-code file into a CNC Job with its preview. */
+    default String openGcode(Path file, String outname) throws IOException, TclException {
+        throw new TclException("Opening G-code is not available in this session.");
+    }
 }

@@ -13,7 +13,9 @@ import org.flatcam.cam.tcl.TclArgs;
 import org.flatcam.cam.tcl.TclCommand;
 import org.flatcam.cam.tcl.TclException;
 import org.flatcam.cam.tcl.TclInterpreter;
+import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryFactory;
 
 /**
  * Registers the FlatCAM-specific Tcl commands (the ~69 classes under Python's
@@ -56,6 +58,8 @@ final class TclFlatcamCommands {
         registerWriteGcode(interpreter);
         registerExportExcellon(interpreter);
         registerDrawingExports(interpreter);
+        registerPrimitives(interpreter);
+        registerFileOpeners(interpreter);
     }
 
     /** Keep the normal empty result, but disclose a name suffixed to avoid collisions. */
@@ -83,6 +87,105 @@ final class TclFlatcamCommands {
             case "drillcncjob" -> I18n.text("ui.59e837ded8f7");
             default -> null;
         };
+    }
+
+    private static final GeometryFactory FACTORY = new GeometryFactory();
+    /** Python's default {@code geometry_circle_steps}: shapely's buffer resolution, segments per quarter circle. */
+    private static final int CIRCLE_QUADRANT_SEGMENTS = 64;
+
+    /**
+     * Python's add_circle, add_rectangle, add_polygon (alias add_poly) and add_polyline: one shape appended to
+     * an existing Geometry, as camlib appends it to solid_geometry and tool 1. Coordinates are positional, in the
+     * Geometry's units. Python silently returns "fail" for an invalid shape; here it is refused with a message.
+     */
+    private void registerPrimitives(TclInterpreter interpreter) {
+        interpreter.register("add_circle", (interp, words) -> {
+            if (words.size() != 4) throw new TclException("Expected: add_circle geo_name center_x center_y radius");
+            double radius = number(words.get(3));
+            if (!(radius > 0)) throw new TclException("radius must be greater than zero");
+            host.addPrimitive(words.get(0), FACTORY.createPoint(new Coordinate(number(words.get(1)), number(words.get(2))))
+                    .buffer(radius, CIRCLE_QUADRANT_SEGMENTS));
+            return "";
+        });
+        interpreter.register("add_rectangle", (interp, words) -> {
+            if (words.size() != 5)
+                throw new TclException("Too many or too few arguments. Correct format: add_rectangle geo_name xmin ymin xmax ymax");
+            double x0 = number(words.get(1)), y0 = number(words.get(2)), x1 = number(words.get(3)), y1 = number(words.get(4));
+            host.addPrimitive(words.get(0), validShape(FACTORY.createPolygon(new Coordinate[]{new Coordinate(x0, y0),
+                    new Coordinate(x1, y0), new Coordinate(x1, y1), new Coordinate(x0, y1), new Coordinate(x0, y0)}), "rectangle"));
+            return "";
+        });
+        TclCommand polygon = (interp, words) -> {
+            List<Coordinate> points = points(words, 3, "add_polygon geo_name x0 y0 x1 y1 x2 y2 ...");
+            if (!points.getFirst().equals2D(points.getLast())) points.add(points.getFirst());
+            if (points.size() < 4) throw new TclException("A polygon needs at least three distinct points.");
+            host.addPrimitive(words.get(0), validShape(FACTORY.createPolygon(points.toArray(Coordinate[]::new)), "polygon"));
+            return "";
+        };
+        interpreter.register("add_polygon", polygon);
+        interpreter.register("add_poly", polygon);
+        interpreter.register("add_polyline", (interp, words) -> {
+            List<Coordinate> points = points(words, 2, "add_polyline geo_name x0 y0 x1 y1 ...");
+            host.addPrimitive(words.get(0), validShape(FACTORY.createLineString(points.toArray(Coordinate[]::new)), "polyline"));
+            return "";
+        });
+    }
+
+    private static List<Coordinate> points(List<String> words, int minimum, String usage) throws TclException {
+        if (words.isEmpty()) throw new TclException("Expected: " + usage);
+        if ((words.size() - 1) % 2 != 0) throw new TclException("Incomplete coordinates.");
+        List<Coordinate> points = new ArrayList<>();
+        for (int i = 1; i < words.size(); i += 2) points.add(new Coordinate(number(words.get(i)), number(words.get(i + 1))));
+        if (points.size() < minimum) throw new TclException("Expected at least " + minimum + " points: " + usage);
+        return points;
+    }
+
+    private static Geometry validShape(Geometry shape, String what) throws TclException {
+        if (shape.isEmpty() || !shape.isValid() || shape.getDimension() == 2 && shape.getArea() == 0)
+            throw new TclException("Invalid " + what + ": the points do not form a valid shape.");
+        return shape;
+    }
+
+    /**
+     * Python's open_svg, import_svg and open_dxf ({@code -type geometry|gerber}, default geometry; {@code -outname},
+     * default the file name) and open_gcode ({@code -outname}). Drawings use the session units, as Python
+     * uses the application units. Python's retry under {@code global_tcl_path} is not ported: relative paths
+     * resolve against the working directory.
+     */
+    private void registerFileOpeners(TclInterpreter interpreter) {
+        for (String alias : List.of("open_svg", "import_svg", "open_dxf")) {
+            boolean dxf = alias.equals("open_dxf");
+            interpreter.register(alias, (interp, words) -> {
+                TclArgs args = TclArgs.parse(words);
+                args.rejectUnknownOptions(java.util.Set.of("type", "outname"));
+                requirePositionals(args, 1, 1);
+                String type = args.optionOrDefault("type", "geometry").toLowerCase(java.util.Locale.ROOT);
+                if (!type.equals("geometry") && !type.equals("gerber"))
+                    throw new TclException("Option type can be 'geometry' or 'gerber' only, got '" + type + "'.");
+                Path file = filePath(args.positional(0));
+                String outname = args.optionOrDefault("outname", fileName(file));
+                try { return creationResult(outname, host.openDrawing(file, dxf, type.equals("gerber"), outname)); }
+                catch (IOException error) { throw new TclException("Could not open " + (dxf ? "DXF" : "SVG") + " file: " + error.getMessage()); }
+            });
+        }
+        interpreter.register("open_gcode", (interp, words) -> {
+            TclArgs args = TclArgs.parse(words);
+            args.rejectUnknownOptions(java.util.Set.of("outname"));
+            requirePositionals(args, 1, 1);
+            Path file = filePath(args.positional(0));
+            String outname = args.optionOrDefault("outname", fileName(file));
+            try { return creationResult(outname, host.openGcode(file, outname)); }
+            catch (IOException error) { throw new TclException("Could not open G-code file: " + error.getMessage()); }
+        });
+    }
+
+    private static Path filePath(String text) throws TclException {
+        try { return Path.of(text); }
+        catch (java.nio.file.InvalidPathException error) { throw new TclException("Invalid file path: " + text); }
+    }
+
+    private static String fileName(Path file) {
+        return file.getFileName() == null ? file.toString() : file.getFileName().toString();
     }
 
     private void registerOpenProject(TclInterpreter interpreter) {

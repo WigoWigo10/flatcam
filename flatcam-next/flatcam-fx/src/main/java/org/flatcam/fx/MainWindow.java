@@ -9528,6 +9528,102 @@ final class MainWindow implements TclFlatcamHost {
     }
 
     @Override
+    public String openDrawing(Path file, boolean dxf, boolean asGerber, String outname) throws IOException, TclException {
+        var target = TclExecution.onFx(this::camImportTarget);
+        String units = TclExecution.onFx(plotAreaView::units);
+        TclExecution.phase(I18n.text("ui.612cbfd9f79a") + file.getFileName() + "...");
+        Geometry shapes, copper;
+        try {
+            if (dxf) {
+                DxfImporter.Result result = DxfImporter.parse(file, units, TclExecution.cancellation());
+                shapes = result.shapes(); copper = result.copper();
+            } else {
+                SvgImporter.Result result = SvgImporter.parse(file, units, TclExecution.cancellation());
+                shapes = result.shapes(); copper = result.copper();
+            }
+        } catch (IllegalArgumentException invalid) { throw new TclException(invalid.getMessage()); }
+        TclExecution.cancellation().throwIfCancellationRequested();
+        if (asGerber && (copper == null || copper.isEmpty()))
+            throw new TclException(file.getFileName() + ": no closed shapes to import as Gerber.");
+        return TclExecution.onFx(() -> {
+            checkCamImportTarget(target);
+            String name = uniqueDerivedName(outname);
+            // Legacy Tcl opens with plot=False: add without changing the selection or the view.
+            if (asGerber) addGerberToProject(name, file, GerberImage.of(units, Map.of(), copper, null, Map.of()));
+            else addGeometryToProject(name, fileName(file), units, shapes, true);
+            return name;
+        });
+    }
+
+    @Override
+    public String openGcode(Path file, String outname) throws IOException, TclException {
+        var target = TclExecution.onFx(this::camImportTarget);
+        String text = Files.readString(file, StandardCharsets.UTF_8);
+        TclExecution.cancellation().throwIfCancellationRequested();
+        GCodeToolpathParser.Result preview;
+        try {
+            preview = GCodeToolpathParser.parse(text, TclExecution.cancellation(),
+                    TclExecution.progress(I18n.text("ui.2fbca7ff1f26") + file.getFileName()));
+        } catch (CancellationException cancelled) {
+            throw cancelled;
+        } catch (RuntimeException invalidCode) {
+            preview = new GCodeToolpathParser.Result(null, null,
+                    I18n.text("ui.869552d1d60c") + invalidCode.getMessage(), (int) text.lines().count(), "MM");
+        }
+        GCodeToolpathParser.Result parsed = preview;
+        return TclExecution.onFx(() -> {
+            checkCamImportTarget(target);
+            if (parsed.plotAvailable() && camImportUnits() == null) setDisplayUnits(parsed.units());
+            String name = uniqueDerivedName(outname);
+            addCncJobToProject(name, fileName(file), file, text, parsed.travelGeometry(), parsed.cutGeometry(),
+                    parsed.travelCenterlines(), parsed.cutCenterlines(), previewWidthFor(parsed), parsed.stats(), parsed.units());
+            if (!parsed.plotAvailable()) appendConsole(fileName(file) + ": " + parsed.warning());
+            return name;
+        });
+    }
+
+    private static String fileName(Path file) {
+        return file.getFileName() == null ? file.toString() : file.getFileName().toString();
+    }
+
+    @Override
+    public void addPrimitive(String name, Geometry shape) throws TclException {
+        requireWorkerCommand();
+        TclExecution.onFx(() -> { requireTclTransformAllowed(); return null; });
+        TclSource source = tclSource(name);
+        if (source.kind() != Kind.GEOMETRY)
+            throw new TclException("Expected Geometry, got " + name + " (" + source.kind() + ").");
+        checkFiniteGeometry(shape);
+        GeometryEntry entry = (GeometryEntry) source.version();
+        List<ToolGeometry> tools = new ArrayList<>(entry.tools());
+        if (!tools.isEmpty()) {
+            ToolGeometry first = tools.getFirst();
+            tools.set(0, new ToolGeometry(first.toolDiameter(), appendShape(first.geometry(), shape), first.toolProfile()));
+        }
+        // The machining target described the old shapes; a new shape makes it obsolete.
+        GeometryEntry updated = new GeometryEntry(entry.sourceName(), entry.units(), appendShape(entry.geometry(), shape),
+                entry.strokeOnly(), List.copyOf(tools), entry.cncDefaults(), null);
+        TclExecution.onFx(() -> {
+            requireTclTransformAllowed(); checkTclSource(source);
+            plotMoveHistory.clear();
+            geometryByItem.put(source.item(), updated);
+            plotAreaView.updateLayerGeometry(source.item(), updated.geometry());
+            refreshPlotSelectionOutline();
+            if (projectTree.getSelectionModel().getSelectedItem() == source.item()) showProperties(source.item());
+            return null;
+        });
+    }
+
+    /** camlib's solid_geometry.append: keep the existing parts and add the new one, without a union. */
+    private static Geometry appendShape(Geometry existing, Geometry shape) {
+        List<Geometry> parts = new ArrayList<>();
+        if (existing != null) for (int i = 0; i < existing.getNumGeometries(); i++)
+            if (!existing.getGeometryN(i).isEmpty()) parts.add(existing.getGeometryN(i));
+        parts.add(shape);
+        return CNC_GEOMETRY_FACTORY.buildGeometry(parts);
+    }
+
+    @Override
     public List<String> objectNames() {
         return TclExecution.onFx(() -> {
             List<String> names = new ArrayList<>();

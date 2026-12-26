@@ -270,6 +270,28 @@ class TclFlatcamCommandsTest {
             writtenFiles.add(outputFile);
             writtenContents.add(preamble + gcode + postamble);
         }
+
+        record DrawingCall(Path file, boolean dxf, boolean gerber, String outname) { }
+        final Map<String, Geometry> primitives = new LinkedHashMap<>();
+        final List<DrawingCall> drawings = new ArrayList<>();
+        final List<String> gcodeFiles = new ArrayList<>();
+
+        @Override
+        public void addPrimitive(String geometryName, Geometry shape) {
+            primitives.put(geometryName + "#" + primitives.size(), shape);
+        }
+
+        @Override
+        public String openDrawing(Path file, boolean dxf, boolean asGerber, String outname) {
+            drawings.add(new DrawingCall(file, dxf, asGerber, outname));
+            return outname;
+        }
+
+        @Override
+        public String openGcode(Path file, String outname) {
+            gcodeFiles.add(file + "->" + outname);
+            return outname;
+        }
     }
 
     private static TclInterpreter withCommands(FakeHost host) {
@@ -929,5 +951,59 @@ class TclFlatcamCommandsTest {
         assertThrows(TclException.class, () -> interpreter.eval(base + "-toolchangez 0"));
         assertTrue(host.drillCalls.isEmpty());
         assertNotNull(TclFlatcamCommands.help("drillcncjob"));
+    }
+
+    @Test
+    void addCircleAppendsAPython64StepCircleToTheNamedGeometry() throws TclException {
+        FakeHost host = new FakeHost();
+        withCommands(host).eval("add_circle geo -1.5 2 3");
+        Geometry circle = host.primitives.get("geo#0");
+        assertEquals(Math.PI * 9, circle.getArea(), 0.01);
+        assertEquals(-1.5, circle.getCentroid().getX(), 1e-9);
+        assertEquals(4 * 64 + 1, circle.getNumPoints());
+    }
+
+    @Test
+    void addRectanglePolygonAndPolylineBuildTheShapesPythonAppends() throws TclException {
+        FakeHost host = new FakeHost();
+        TclInterpreter interpreter = withCommands(host);
+        interpreter.eval("add_rectangle geo 0 0 10 5");
+        interpreter.eval("add_poly geo 0 0 4 0 4 3");
+        interpreter.eval("add_polyline geo 0 0 1 1 2 0");
+        assertEquals(50, host.primitives.get("geo#0").getArea(), 1e-9);
+        assertEquals(6, host.primitives.get("geo#1").getArea(), 1e-9);
+        assertEquals("LineString", host.primitives.get("geo#2").getGeometryType());
+        assertEquals(3, host.primitives.get("geo#2").getNumPoints());
+    }
+
+    @Test
+    void primitivesRefuseIncompleteOrDegenerateCoordinates() {
+        FakeHost host = new FakeHost();
+        TclInterpreter interpreter = withCommands(host);
+        assertTrue(assertThrows(TclException.class, () -> interpreter.eval("add_polygon geo 0 0 1")).getMessage()
+                .contains("Incomplete coordinates"));
+        assertThrows(TclException.class, () -> interpreter.eval("add_polygon geo 0 0 1 1"));
+        assertThrows(TclException.class, () -> interpreter.eval("add_rectangle geo 0 0 0 5"));
+        assertThrows(TclException.class, () -> interpreter.eval("add_rectangle geo 0 0 1"));
+        assertThrows(TclException.class, () -> interpreter.eval("add_circle geo 0 0 0"));
+        assertThrows(TclException.class, () -> interpreter.eval("add_polyline geo 0 0"));
+        assertTrue(host.primitives.isEmpty());
+    }
+
+    @Test
+    void openSvgDxfAndGcodeDefaultToTheFileNameAndCheckTheType() throws TclException {
+        FakeHost host = new FakeHost();
+        TclInterpreter interpreter = withCommands(host);
+        interpreter.eval("open_svg C:/art/logo.svg");
+        interpreter.eval("import_svg logo.svg -type Gerber -outname copper");
+        interpreter.eval("open_dxf C:/art/edge.dxf -type geometry");
+        interpreter.eval("open_gcode C:/out/job.nc -outname job");
+        assertEquals(List.of(new FakeHost.DrawingCall(Path.of("C:/art/logo.svg"), false, false, "logo.svg"),
+                new FakeHost.DrawingCall(Path.of("logo.svg"), false, true, "copper"),
+                new FakeHost.DrawingCall(Path.of("C:/art/edge.dxf"), true, false, "edge.dxf")), host.drawings);
+        assertEquals(List.of(Path.of("C:/out/job.nc") + "->job"), host.gcodeFiles);
+        assertTrue(assertThrows(TclException.class, () -> interpreter.eval("open_svg a.svg -type excellon")).getMessage()
+                .contains("'geometry' or 'gerber'"));
+        assertThrows(TclException.class, () -> interpreter.eval("open_gcode a.nc -plot 1"));
     }
 }
