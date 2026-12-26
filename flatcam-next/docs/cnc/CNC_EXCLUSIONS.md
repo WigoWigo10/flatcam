@@ -126,3 +126,8 @@ Projetos Python com essas configurações **não são exportados**: o armazename
 global de exclusões legado não tem mapeamento de projeto seguro implementado.
 Use `.fcnproj` para conservar áreas e exporte o G-code gerado. Não é round-trip
 universal nem equivalência total. Validação visual/física manual pendente.
+
+Tools Database (26/12/2026): `area_exclusion`, `area_strategy` e `area_overz`
+da base preenchem a caixa, a estratégia e o Over Z das próximas áreas. A base
+pode ligar as exclusões, nunca desligá-las. Detalhes em
+[CNC_DATABASE_COMMON.md](CNC_DATABASE_COMMON.md).

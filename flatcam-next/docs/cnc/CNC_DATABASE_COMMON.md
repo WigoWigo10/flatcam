@@ -95,6 +95,37 @@ Drilling com uma e depois duas brocas selecionadas, e Cutout Thin com a base.
 Consumo pelo Tcl: `cncjob`/`drillcncjob -tooldb <nome> ?-dbpath arquivo?`
 (26/12/2026; detalhes em `TERMINAL_TCL.md`).
 
-Ainda pendentes: validação manual com a base/projeto real e outras opções globais (por exemplo, sondagem e exclusões da DB).
+## Sondagem e exclusões da DB — 2026-12-26
+
+| Campo | Chave Milling/Isolation/NCC/Cutout | Chave Drilling | Onde vai |
+|---|---|---|---|
+| Probe Z depth | `z_pdepth` | `tools_drill_z_pdepth` | Probe Z final (Mach3 com sonda) |
+| Probe feed | `feedrate_probe` | `tools_drill_feedrate_probe` | Probe feed |
+| Exclusion areas | `area_exclusion` | `tools_drill_area_exclusion` | Caixa "usar exclusões" |
+| Exclusion strategy | `area_strategy` (`over`/`around`) | `tools_drill_area_strategy` | Estratégia das próximas áreas |
+| Exclusion Over Z | `area_overz` | `tools_drill_area_overz` | Over Z das próximas áreas |
+
+No Python, toda entrada da base recebe esses valores copiados dos padrões da
+aplicação, sem controle no editor da base. Por isso eles são **consultivos**:
+
+- Valores iguais entre as ferramentas preenchem o painel. Divergência **não
+  bloqueia** a geração: o campo fica com o valor do painel e o aviso da DB
+  lista o campo e as ferramentas. Valores da sonda exigem nova confirmação.
+- **Diferença deliberada:** `area_exclusion` só liga as exclusões. `false`
+  nunca desliga áreas já desenhadas (é o padrão copiado em toda entrada).
+- Estratégia e Over Z valem para as áreas desenhadas depois; áreas existentes
+  não mudam. `area_shape` não é consumido: o FX oferece retângulo e polígono.
+- `None`/vazio nesses campos equivale a ausente. Sinais e limites são
+  conferidos onde o valor é usado (ciclo de sonda, nova área), não ao carregar
+  a base, para que um valor antigo não impeça abrir a base inteira.
+- Drilling lê só as chaves `tools_drill_*`, como o Python ao puxar da base.
+- A importação de projeto `.FlatPrj` continua lendo só perfil, troca, rapids e
+  posições; sondagem e exclusões não são inferidas de projetos Python.
+
+Sem conversão de unidades, como os demais campos. Testes: modelo
+(`CncJobDefaultsTest`) e controles reais de Geometry → CNC e Drilling
+(`CncJobDefaultsPanelTest`).
+
+Ainda pendentes: validação manual com a base/projeto real.
 Nenhuma mudança no algoritmo CAM, na GPU ou garantia de segurança física CNC;
 prévia não simula macros M6 nem substitui conferência e ensaio a seco.
