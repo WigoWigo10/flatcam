@@ -46,10 +46,11 @@ final class GuideFigures {
 
     /** The topics whose article draws a tool panel; the figure id equals the topic id. */
     static final List<String> FIGURES = List.of("ncc", "isolation", "cutout", "drilling", "cnc", "panelize", "sided",
-            "paint", "milling", "calibration", "rules", "solderpaste");
+            "paint", "milling", "calibration", "rules", "solderpaste", "fiducials", "thieving", "optimal", "calculators");
 
     /** Panels whose fields sit beside their label: those badges go on the field's corner. */
-    private static final java.util.Set<String> LABELLED_ROWS = java.util.Set.of("paint", "calibration", "rules", "solderpaste");
+    private static final java.util.Set<String> LABELLED_ROWS = java.util.Set.of("paint", "calibration", "rules", "solderpaste",
+            "fiducials", "thieving", "optimal", "calculators");
 
     /** General articles whose figure is the main window map. */
     static final List<String> WINDOW_TOPICS = List.of("workflow", "import", "projects", "troubleshooting", "outline");
@@ -81,6 +82,10 @@ final class GuideFigures {
             case "calibration" -> "calib-points";
             case "rules" -> "rules-list";
             case "solderpaste" -> "solder-paste-nozzles";
+            case "fiducials" -> "fid-add";
+            case "thieving" -> "thief-run";
+            case "optimal" -> "opt-find";
+            case "calculators" -> "calc-vshape-run";
             case WINDOW -> "window-plot";
             default -> throw new IllegalArgumentException("Unknown guide figure: " + figure);
         };
@@ -144,6 +149,10 @@ final class GuideFigures {
             case "calibration" -> CalibrationToolPanel.build(new DemoCalibrationHost(), () -> { });
             case "rules" -> RulesCheckToolPanel.build("MM", new DemoRulesHost(), () -> { });
             case "solderpaste" -> SolderPasteToolPanel.build(new DemoPasteHost(), () -> { });
+            case "fiducials" -> FiducialsToolPanel.build(new DemoFiducialsHost(board), () -> { });
+            case "thieving" -> CopperThievingToolPanel.build(new DemoThievingHost(), () -> { });
+            case "optimal" -> OptimalToolPanel.build(new DemoOptimalHost(), () -> { });
+            case "calculators" -> CalculatorsPanel.build();
             case "milling" -> {
                 var image = ExcellonImage.of("MM", Map.of(1, .8, 2, 3.0, 3, 2.0),
                         List.of(new ExcellonImage.Drill(1, 5, 5), new ExcellonImage.Drill(2, 20, 15), new ExcellonImage.Drill(2, 30, 15)),
@@ -189,6 +198,10 @@ final class GuideFigures {
             for (Node n = node == null ? null : node.getParent(); n != null; n = n.getParent())
                 if (n instanceof TitledPane pane) { pane.setAnimated(false); pane.setExpanded(true); }
         }
+        // Drawn-area controls live inside a TitledPane, reachable only once it is skinned.
+        if (ids.contains("thief-draw-zone") && panel.lookup("#thief-ref-area") instanceof RadioButton area) {
+            area.setSelected(true); panel.applyCss();
+        }
     }
     private static <T> void select(ComboBox<T> combo, int index) { combo.setValue(combo.getItems().get(index)); }
 
@@ -207,6 +220,7 @@ final class GuideFigures {
             case "sided-box-object" -> "sided-ref-box";
             case "sided-pick-point" -> "sided-ref-point";
             case "paint-choose" -> "paint-select-single";
+            case "thief-draw-zone" -> "thief-ref-area";
             case "paint-reference-object" -> "paint-select-reference";
             default -> id.startsWith("isolation-") ? "isolation-advanced" : null;
         };
@@ -267,6 +281,48 @@ final class GuideFigures {
         @Override public String createJob(TreeItem<String> geometry, org.flatcam.cam.solderpaste.SolderPaste.Parameters parameters) {
             return null;
         }
+    }
+
+    /** Demo host for the fiducials figure. Picking and creating do nothing. */
+    private record DemoFiducialsHost(Geometry board) implements FiducialsToolPanel.Host {
+        @Override public List<TreeItem<String>> gerbers() { return List.of(DEMO_COPPER); }
+        @Override public TreeItem<String> initialGerber() { return DEMO_COPPER; }
+        @Override public double[] bounds(TreeItem<String> gerber) {
+            var e = board.getEnvelopeInternal(); return new double[]{e.getMinX(), e.getMinY(), e.getMaxX(), e.getMaxY()};
+        }
+        @Override public String add(TreeItem<String> gerber, List<Coordinate> points, org.flatcam.cam.convert.Fiducials.Type type,
+                                    double size, double thickness) { return null; }
+        @Override public String addOpenings(TreeItem<String> gerber, List<Coordinate> points, double diameter) { return null; }
+        @Override public void pickPoint(java.util.function.Consumer<Coordinate> onPoint) { }
+        @Override public void cancelPick() { }
+    }
+
+    /** Demo host for the Copper Thieving figure. Nothing is created. */
+    private record DemoThievingHost() implements CopperThievingToolPanel.Host {
+        @Override public List<TreeItem<String>> gerbers() { return List.of(DEMO_COPPER); }
+        @Override public List<TreeItem<String>> references() { return List.of(DEMO_COPPER); }
+        @Override public TreeItem<String> initialGerber() { return DEMO_COPPER; }
+        @Override public void thieve(TreeItem<String> gerber, TreeItem<String> reference, List<double[]> zones,
+                                     org.flatcam.cam.convert.CopperThieving.Options options,
+                                     java.util.function.Consumer<String> onDone) { }
+        @Override public String robberBar(TreeItem<String> gerber, double margin, double thickness) { return null; }
+        @Override public Object[] platingMask(TreeItem<String> mask, double clearance,
+                                              org.flatcam.cam.convert.CopperThieving.Plating choice, double robberThickness) {
+            return new Object[]{0.0, null};
+        }
+        @Override public void pickPoint(java.util.function.Consumer<Coordinate> onPoint) { }
+        @Override public void cancelPick() { }
+        @Override public void showZones(List<double[]> zones) { }
+    }
+
+    /** Demo host for the Optimal figure. The search does nothing. */
+    private record DemoOptimalHost() implements OptimalToolPanel.Host {
+        @Override public List<TreeItem<String>> gerbers() { return List.of(DEMO_COPPER); }
+        @Override public TreeItem<String> initialGerber() { return DEMO_COPPER; }
+        @Override public void find(TreeItem<String> gerber, int precision,
+                                   java.util.function.Consumer<org.flatcam.cam.analysis.MinimumDistance.Result> onResult,
+                                   java.util.function.Consumer<String> onError) { }
+        @Override public void locate(org.flatcam.cam.analysis.MinimumDistance.Pair pair) { }
     }
 
     /** Demo host for the Paint figure. Picking, selecting areas and painting do nothing. */
@@ -438,7 +494,6 @@ final class GuideFigures {
                                List<String> focus, double scale) {
         Region panel = panel(figure);
         var marked = focus.isEmpty() ? List.copyOf(numbers.keySet()) : focus;
-        prepare(panel, marked);
         var root = new StackPane(panel);
         root.getStyleClass().add("guide-figure-root");
         boolean window = WINDOW.equals(figure);
@@ -449,6 +504,7 @@ final class GuideFigures {
         final double PANEL_WIDTH = (window ? WINDOW_WIDTH : GuideFigures.PANEL_WIDTH) + padLeft;
         var scene = new Scene(root, PANEL_WIDTH, 4000);
         scene.getStylesheets().setAll(host.getStylesheets());
+        prepare(panel, marked); // in a scene, so collapsed TitledPanes can be skinned and searched
         root.applyCss(); root.layout();
         double height = window ? WINDOW_HEIGHT + padTop : Math.ceil(panel.prefHeight(PANEL_WIDTH - padLeft));
         root.resize(PANEL_WIDTH, height); panel.resize(PANEL_WIDTH - padLeft, height - padTop);

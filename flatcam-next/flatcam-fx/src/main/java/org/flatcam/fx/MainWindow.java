@@ -9056,10 +9056,16 @@ final class MainWindow implements TclFlatcamHost {
                 if (gerberByItem.isEmpty() && excellonByItem.isEmpty()) return I18n.text("guide.where.needs_object");
                 if (figure.equals("calibration")) openCalibrationTool(); else openRulesCheckTool();
             }
-            case "solderpaste" -> {
+            case "solderpaste", "fiducials", "thieving", "optimal" -> {
                 if (gerberByItem.isEmpty()) return I18n.text("guide.where.needs_gerber");
-                openSolderPasteTool();
+                switch (figure) {
+                    case "solderpaste" -> openSolderPasteTool();
+                    case "fiducials" -> openFiducialsTool();
+                    case "thieving" -> openCopperThievingTool();
+                    default -> openOptimalTool();
+                }
             }
+            case "calculators" -> openToolPanel("Calculators", CalculatorsPanel.build());
             case "milling" -> {
                 TreeItem<String> item = pick.apply(excellonByItem.keySet());
                 if (item == null) return I18n.text("guide.where.needs_excellon");
