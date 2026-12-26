@@ -21,17 +21,20 @@ final class HelpGuideCatalog {
     static final List<String> PARTS=List.of("title","summary","before","steps","check","note","keywords");
     static final List<Topic> TOPICS=List.of(
             new Topic("workflow","start","help.png",List.of("import","panelize","cnc")),
-            new Topic("import","start","folder32.png",List.of("outline","panelize","sided","projects")),
+            new Topic("import","start","folder32.png",List.of("outline","panelize","sided","rules","projects")),
             new Topic("outline","prepare","geometry32.png",List.of("panelize","ncc","cutout")),
             new Topic("panelize","prepare","panelize32.png",List.of("outline","isolation","ncc","cutout","drilling")),
-            new Topic("sided","prepare","doubleside32.png",List.of("panelize","drilling","cnc")),
+            new Topic("sided","prepare","doubleside32.png",List.of("panelize","drilling","calibration","cnc")),
             new Topic("isolation","cam","iso_16.png",List.of("ncc","cnc")),
             new Topic("ncc","cam","ncc16.png",List.of("isolation","paint","cnc","troubleshooting")),
             new Topic("cutout","cam","cut16_bis.png",List.of("cnc","panelize")),
             new Topic("drilling","cam","drill32.png",List.of("panelize","milling","cnc")),
             new Topic("paint","cam","paint20_1.png",List.of("ncc","cnc")),
             new Topic("milling","cam","milling_tool32.png",List.of("drilling","cnc")),
-            new Topic("cnc","finish","cnc32.png",List.of("code","projects","troubleshooting")),
+            new Topic("calibration","prepare","calibrate_32.png",List.of("sided","drilling","cnc")),
+            new Topic("rules","prepare","rules32.png",List.of("import","isolation","troubleshooting")),
+            new Topic("solderpaste","finish","solderpastebis32.png",List.of("cnc","projects")),
+            new Topic("cnc","finish","cnc32.png",List.of("code","projects","solderpaste","troubleshooting")),
             new Topic("code","finish","code_editor32.png",List.of("cnc","projects")),
             new Topic("projects","finish","project_save32.png",List.of("workflow","cnc")),
             new Topic("troubleshooting","start","bug32.png",List.of("import","panelize","ncc","cnc")));

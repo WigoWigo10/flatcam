@@ -46,7 +46,10 @@ final class GuideFigures {
 
     /** The topics whose article draws a tool panel; the figure id equals the topic id. */
     static final List<String> FIGURES = List.of("ncc", "isolation", "cutout", "drilling", "cnc", "panelize", "sided",
-            "paint", "milling");
+            "paint", "milling", "calibration", "rules", "solderpaste");
+
+    /** Panels whose fields sit beside their label: those badges go on the field's corner. */
+    private static final java.util.Set<String> LABELLED_ROWS = java.util.Set.of("paint", "calibration", "rules", "solderpaste");
 
     /** General articles whose figure is the main window map. */
     static final List<String> WINDOW_TOPICS = List.of("workflow", "import", "projects", "troubleshooting", "outline");
@@ -75,6 +78,9 @@ final class GuideFigures {
             case "sided" -> "sided-mirror";
             case "paint" -> "paint-tools";
             case "milling" -> "mill-tools";
+            case "calibration" -> "calib-points";
+            case "rules" -> "rules-list";
+            case "solderpaste" -> "solder-paste-nozzles";
             case WINDOW -> "window-plot";
             default -> throw new IllegalArgumentException("Unknown guide figure: " + figure);
         };
@@ -135,6 +141,9 @@ final class GuideFigures {
             case "panelize" -> PanelizeToolPanel.build(new DemoPanelizeHost(board, outline), () -> { });
             case "sided" -> DoubleSidedToolPanel.build("MM", new DemoSidedHost(board, outline), () -> { });
             case "paint" -> PaintToolPanel.build(new DemoPaintHost(board, outline), () -> { });
+            case "calibration" -> CalibrationToolPanel.build(new DemoCalibrationHost(), () -> { });
+            case "rules" -> RulesCheckToolPanel.build("MM", new DemoRulesHost(), () -> { });
+            case "solderpaste" -> SolderPasteToolPanel.build(new DemoPasteHost(), () -> { });
             case "milling" -> {
                 var image = ExcellonImage.of("MM", Map.of(1, .8, 2, 3.0, 3, 2.0),
                         List.of(new ExcellonImage.Drill(1, 5, 5), new ExcellonImage.Drill(2, 20, 15), new ExcellonImage.Drill(2, 30, 15)),
@@ -218,6 +227,46 @@ final class GuideFigures {
         @Override public void preview(PanelizeToolPanel.Request request, PanelizeToolPanel.PreviewOptions options,
                                       java.util.function.Consumer<String> state) { }
         @Override public void panelize(PanelizeToolPanel.Request request) { }
+    }
+
+    private static final TreeItem<String> DEMO_COPPER = new TreeItem<>("placa.gtl");
+    private static final TreeItem<String> DEMO_DRILLS = new TreeItem<>("furos.drl");
+    private static final TreeItem<String> DEMO_PASTE = new TreeItem<>("pasta_topo.gtp");
+
+    /** Demo host for the calibration figure. Picking, saving and calibrating do nothing. */
+    private record DemoCalibrationHost() implements CalibrationToolPanel.Host {
+        @Override public List<TreeItem<String>> gerbersAndDrills() { return List.of(DEMO_DRILLS, DEMO_COPPER); }
+        @Override public List<TreeItem<String>> allObjects() { return List.of(DEMO_COPPER, DEMO_DRILLS); }
+        @Override public boolean inches() { return false; }
+        @Override public void pickPoint(java.util.function.Consumer<Coordinate> onPoint) { }
+        @Override public void cancelPick() { }
+        @Override public Coordinate snap(TreeItem<String> source, Coordinate click) { return null; }
+        @Override public void showPoints(double[][] points, int count) { }
+        @Override public String saveGCode(String gcode) { return null; }
+        @Override public String calibrate(TreeItem<String> object, org.flatcam.cam.transform.Calibration.Factors factors,
+                                          Coordinate origin) { return null; }
+    }
+
+    /** Demo host for the Rules Check figure. Checking does nothing. */
+    private record DemoRulesHost() implements RulesCheckToolPanel.Host {
+        @Override public List<TreeItem<String>> gerbers() { return List.of(DEMO_COPPER); }
+        @Override public List<TreeItem<String>> excellons() { return List.of(DEMO_DRILLS); }
+        @Override public void check(RulesCheckToolPanel.Selection selection,
+                                    Map<org.flatcam.cam.analysis.RulesCheck.Rule, org.flatcam.cam.analysis.RulesCheck.Setting> settings,
+                                    java.util.function.Consumer<List<org.flatcam.cam.analysis.RulesCheck.RuleResult>> onResult,
+                                    java.util.function.Consumer<String> onError) { }
+        @Override public void locate(List<Coordinate> all, Coordinate focus) { }
+    }
+
+    /** Demo host for the SolderPaste figure. Creating geometry and jobs does nothing. */
+    private record DemoPasteHost() implements SolderPasteToolPanel.Host {
+        @Override public List<TreeItem<String>> gerbers() { return List.of(DEMO_PASTE); }
+        @Override public List<TreeItem<String>> pasteGeometries() { return List.of(); }
+        @Override public TreeItem<String> initialGerber() { return DEMO_PASTE; }
+        @Override public String createGeometry(TreeItem<String> gerber, List<Double> nozzles) { return null; }
+        @Override public String createJob(TreeItem<String> geometry, org.flatcam.cam.solderpaste.SolderPaste.Parameters parameters) {
+            return null;
+        }
     }
 
     /** Demo host for the Paint figure. Picking, selecting areas and painting do nothing. */
@@ -439,7 +488,7 @@ final class GuideFigures {
             } else if ((window && (id.startsWith("window-menu-") || id.endsWith("-tab")))
                     || (panel.lookup("#" + id) instanceof RadioButton && b.getMinX() > 60)) { // above menus, tabs, inline radios
                 x = b.getMinX() + b.getWidth() / 2 - 11; y = b.getMinY() - 24;
-            } else if ("paint".equals(figure) && b.getMinX() > 60) { // Paint's fields share a row with their label
+            } else if (LABELLED_ROWS.contains(figure) && b.getMinX() > 60) { // fields that share a row with their label
                 x = b.getMinX() - 17; y = b.getMinY() - 16;
             } else if (b.getMinX() >= 30) {                  // left of the control, never over its value
                 x = b.getMinX() - 27; y = b.getMinY() + b.getHeight() / 2 - 11;

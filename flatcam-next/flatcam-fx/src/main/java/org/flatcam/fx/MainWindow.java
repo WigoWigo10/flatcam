@@ -9052,6 +9052,14 @@ final class MainWindow implements TclFlatcamHost {
                 projectTree.getSelectionModel().select(item);
                 openPaintTool();
             }
+            case "calibration", "rules" -> {
+                if (gerberByItem.isEmpty() && excellonByItem.isEmpty()) return I18n.text("guide.where.needs_object");
+                if (figure.equals("calibration")) openCalibrationTool(); else openRulesCheckTool();
+            }
+            case "solderpaste" -> {
+                if (gerberByItem.isEmpty()) return I18n.text("guide.where.needs_gerber");
+                openSolderPasteTool();
+            }
             case "milling" -> {
                 TreeItem<String> item = pick.apply(excellonByItem.keySet());
                 if (item == null) return I18n.text("guide.where.needs_excellon");
