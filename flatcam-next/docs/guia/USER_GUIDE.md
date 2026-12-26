@@ -195,6 +195,41 @@ controle mudar de id, o teste falha.
 | 4 | Escolher da base | Fresa da Tools Database, com parâmetros CNC |
 | 5–6 | Gerar para furos, Gerar para rasgos | Cria a Geometry de centro |
 
+### Calibration: onde fica cada controle
+
+![Painel Calibration com os controles numerados como no guia](img/calibration-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–3 | Objeto, sua lista, Clique livre | De onde vêm os quatro pontos |
+| 4–6 | Obter pontos, Tabela, Cancelar | Marca os pontos e mostra o X e Y alvo |
+| 7–11 | Z de deslocamento, Z de verificação, Zerar Z, Z de troca, 2º ponto | Parâmetros do G-code de verificação |
+| 12 | Gerar G-code de verificação | Programa que visita os pontos |
+| 13–16 | Calcular fatores, Escala X, Inclinação X, Aplicar escala | Fatores a partir dos deltas medidos |
+| 17–18 | Objeto a ajustar, Calibrar objeto | Cria a cópia corrigida |
+
+### Rules Check: onde fica cada controle
+
+![Painel Rules Check com os controles numerados como no guia](img/rules-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–4 | Cobre topo, Cobre base, Contorno, Excellon 1 | Camadas conferidas |
+| 5–8 | Lista de regras, Tamanho da trilha, Distância cobre a cobre, Anel anular | Regras e limites |
+| 9 | Executar verificação | Roda as regras marcadas |
+| 10–11 | Resultado, Violações | Regras reprovadas e os pontos de cada uma |
+
+### SolderPaste: onde fica cada controle
+
+![Painel SolderPaste com os controles numerados como no guia](img/solderpaste-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–3 | Bicos, Diâmetro, Adicionar bico | Bicos disponíveis |
+| 4–5 | Gerber da máscara de pasta, Gerar geometria | Primeira etapa: trajetos por pad |
+| 6–10 | Z início, Z dispensa, Z parada, Avanço XY, Velocidade frente | Parâmetros da dispensadora |
+| 11–12 | Geometria de pasta, Gerar CNC Job | Segunda etapa: o G-code |
+
 ### Geometry → CNC Job: onde fica cada controle
 
 ![Painel Geometry → CNC Job com os controles numerados como no guia](img/cnc-painel.png)
