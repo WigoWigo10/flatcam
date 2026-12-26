@@ -120,7 +120,7 @@ final class UiTerms {
         put("Slots", "Rasgos", "Ranuras", "Rainures");
         put("Total Drills", "Total de furos", "Total de taladros", "Total des perçages");
         put("Total Slots", "Total de rasgos", "Total de ranuras", "Total des rainures");
-        put("Focus/End Z", "Foco/Z final", "Foco/Z final", "Focus/Z final");
+        put("Focus Z", "Z de foco", "Z de foco", "Z de mise au point");
         put("Spot Dia", "Diâmetro do ponto", "Diámetro del punto", "Diamètre du point");
         put("Feed rate", "Avanço XY", "Avance XY", "Avance XY");
         put("V-Tip Dia", "Diâmetro da ponta V", "Diámetro de punta V", "Diamètre de pointe V");

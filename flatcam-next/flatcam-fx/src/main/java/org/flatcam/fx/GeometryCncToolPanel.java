@@ -266,7 +266,7 @@ final class GeometryCncToolPanel {
                 () -> preprocessor.getValue().description(), preprocessor.valueProperty()));
         Label zLabel = new Label();
         zLabel.textProperty().bind(javafx.beans.binding.Bindings.when(laser)
-                .then(UiTerms.t("Focus/End Z:")).otherwise(UiTerms.t("Travel Z:")));
+                .then(UiTerms.t("Focus Z:")).otherwise(UiTerms.t("Travel Z:")));
         ToolDescriptions.apply(safeZField,I18n.text("ui.78d8c77120b9"),
                 I18n.text("ui.266bd35a9573"));
         Label powerLabel = new Label();

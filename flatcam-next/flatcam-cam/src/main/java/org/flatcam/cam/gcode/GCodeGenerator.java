@@ -1218,7 +1218,7 @@ public final class GCodeGenerator {
             if (group.rapidFeedRate()!=base.rapidFeedRate())
                 throw new IllegalArgumentException("Feed rapids e comum ao trabalho laser, nao individual por grupo.");
             if (profile==GCodePreprocessor.GRBL_LASER && group.safeZ()!=base.safeZ())
-                throw new IllegalArgumentException("GRBL_laser nao posiciona foco por grupo. Iguale Focus/End Z ou use Z_laser.");
+                throw new IllegalArgumentException("GRBL_laser nao posiciona foco por grupo. Iguale Focus Z ou use Z_laser.");
         }
     }
 
