@@ -93,12 +93,15 @@ final class CncExclusionEditor {
         return options.withExclusions(enabled.isSelected(), List.copyOf(table.getItems()));
     }
     /** Tools Database values: strategy and Over Z seed new areas; the DB may switch exclusions on, never off,
-     *  because Python copies area_exclusion=false into every entry and that must not drop drawn keep-out areas. */
+     *  because Python copies area_exclusion=false into every entry and that must not drop drawn keep-out areas.
+     *  With no area drawn, "on" is left alone: enabled-but-empty is refused at generation, while Python just
+     *  generates; drawing an area switches exclusions on anyway. */
     void apply(CncJobDefaults suggestion) {
         if(suggestion.has(CncJobDefaults.Field.EXCLUSION_STRATEGY))
             strategy.setValue(CncExclusionArea.Strategy.valueOf(suggestion.value(CncJobDefaults.Field.EXCLUSION_STRATEGY)));
         if(suggestion.has(CncJobDefaults.Field.EXCLUSION_OVER_Z)) over.setText(suggestion.value(CncJobDefaults.Field.EXCLUSION_OVER_Z));
-        if(suggestion.has(CncJobDefaults.Field.EXCLUSION) && Boolean.parseBoolean(suggestion.value(CncJobDefaults.Field.EXCLUSION))) {
+        if(!table.getItems().isEmpty() && suggestion.has(CncJobDefaults.Field.EXCLUSION)
+                && Boolean.parseBoolean(suggestion.value(CncJobDefaults.Field.EXCLUSION))) {
             enabled.setSelected(true); view.setExpanded(true);
         }
     }

@@ -113,6 +113,8 @@ aplicação, sem controle no editor da base. Por isso eles são **consultivos**:
   lista o campo e as ferramentas. Valores da sonda exigem nova confirmação.
 - **Diferença deliberada:** `area_exclusion` só liga as exclusões. `false`
   nunca desliga áreas já desenhadas (é o padrão copiado em toda entrada).
+  Sem área desenhada, `true` não liga nada: exclusão ligada e vazia é recusada
+  na geração, enquanto o Python gera normalmente; desenhar uma área já liga.
 - Estratégia e Over Z valem para as áreas desenhadas depois; áreas existentes
   não mudam. `area_shape` não é consumido: o FX oferece retângulo e polígono.
 - `None`/vazio nesses campos equivale a ausente. Sinais e limites são

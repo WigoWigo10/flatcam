@@ -129,5 +129,5 @@ universal nem equivalência total. Validação visual/física manual pendente.
 
 Tools Database (26/12/2026): `area_exclusion`, `area_strategy` e `area_overz`
 da base preenchem a caixa, a estratégia e o Over Z das próximas áreas. A base
-pode ligar as exclusões, nunca desligá-las. Detalhes em
+pode ligar as exclusões (só se já houver área desenhada), nunca desligá-las. Detalhes em
 [CNC_DATABASE_COMMON.md](CNC_DATABASE_COMMON.md).

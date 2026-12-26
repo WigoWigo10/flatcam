@@ -107,11 +107,27 @@ class CncJobDefaultsPanelTest {
                 var root = GeometryCncToolPanel.build("MM",path(),List.of(),p,null,() -> db,ignored -> {},() -> {});
                 layout(root);
                 var enabled = (CheckBox) root.lookup("#cnc-exclusions-enabled");
+                button(root,"cnc-exclusion-add").fire();
                 enabled.setSelected(!fromDb);
                 button(root,"cnc-db-load").fire(); button(root,"cnc-db-apply").fire();
                 assertTrue(enabled.isSelected(), "DB area_exclusion=" + fromDb);
                 assertEquals("-2.0",field(root,"probe-depth").getText());
             }
+            return null;
+        });
+    }
+    @Test void databaseExclusionWithoutDrawnAreasDoesNotBlockGeneration() throws Exception {
+        TerminalPanelTest.fx(() -> {
+            var p = new GeometryGCodeParameters(3,.1,false,1,100,10000,false,300);
+            var db = LegacyToolsDatabase.millingTools(new JSONObject("""
+                    {"1":{"tooldia":0.3,"data":{"tool_target":1,"cutz":-0.1,"travelz":3,"feedrate":100,"area_exclusion":true}}}
+                    """));
+            var submitted = new AtomicReference<GeometryCncToolPanel.Result>();
+            var root = GeometryCncToolPanel.build("MM",path(),List.of(new ToolGeometry(.3,path())),p,null,() -> db,submitted::set,() -> {});
+            layout(root);
+            button(root,"cnc-db-load").fire(); button(root,"cnc-db-apply").fire();
+            assertFalse(((CheckBox) root.lookup("#cnc-exclusions-enabled")).isSelected());
+            button(root,"cnc-generate").fire(); assertNotNull(submitted.get(),((Label) root.lookup("#cnc-error")).getText());
             return null;
         });
     }
@@ -125,6 +141,8 @@ class CncJobDefaultsPanelTest {
                     """));
             var root = DrillGCodeToolPanel.build(List.of(source),source,() -> db,ignored -> {},() -> {});
             layout(root);
+            button(root,"cnc-exclusion-add").fire();
+            ((CheckBox) root.lookup("#cnc-exclusions-enabled")).setSelected(false);
             button(root,"drill-db-search").fire();
             assertEquals("-1.5",field(root,"probe-depth").getText());
             assertEquals("30.0",field(root,"probe-feed").getText());
