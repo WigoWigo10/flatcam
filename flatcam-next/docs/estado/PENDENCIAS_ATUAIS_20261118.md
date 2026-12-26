@@ -93,7 +93,7 @@ Este mapa reúne **42 pacotes de trabalho**, não 42 bugs nem 42 funcionalidades
 | ID · prioridade · tipo | Trabalho e critério de conclusão | Execução / referência |
 |---|---|---|
 | UX-01 · P1 · Investigar | **Clareza da seleção de ferramentas no Rest**. Conclui quando: Avaliar resumo de fresas selecionadas e geração única; não chamar essa hipótese de causa confirmada do relato. | Autônomo. [NCC_REST_MULTI_CLEAR_REVIEW.md](../cam/NCC_REST_MULTI_CLEAR_REVIEW.md) |
-| UX-02 · P2 · Parcial | **Guia de uso das ferramentas secundárias**. Conclui quando: Complementar os 13 tópicos com Paint, Milling, Calibration, Rules Check, SolderPaste e utilitários; manter exemplos e traduções. | Autônomo. [USER_GUIDE.md](../guia/USER_GUIDE.md) |
+| UX-02 · P2 · Parcial | **Guia de uso das ferramentas secundárias**. Conclui quando: Paint e Milling entraram em 2026-12-25, com figura e "Mostrar na interface" nos 4 idiomas; faltam Calibration, Rules Check, SolderPaste e utilitários; manter exemplos e traduções. | Autônomo. [USER_GUIDE.md](../guia/USER_GUIDE.md) |
 | UX-03 · P2 · Validar | **Traduções e mensagens dinâmicas de backend**. Conclui quando: Revisão linguística nativa ES/FR e mensagens estruturadas traduzíveis; preservar nomes, coordenadas e código da máquina. | Misto. [I18N.md](../interface/I18N.md) |
 | UX-04 · P2 · Validar | **Layouts, tabelas, tooltips e diálogos em todos os estados**. Conclui quando: Conferir painéis estreitos, fontes grandes, foco/edição, desabilitados, temas e DPI, ampliando a auditoria dos estados novos. | Misto. [TOOLTIPS.md](../interface/TOOLTIPS.md) |
 
@@ -140,7 +140,7 @@ Este mapa reúne **42 pacotes de trabalho**, não 42 bugs nem 42 funcionalidades
 - Registro de comandos FX: **39 nomes/aliases FlatCAM**, além dos básicos do interpretador e dos comandos da UI do Terminal. Python: **66 famílias com aliases**; 30 têm algum nome correspondente e 36 não têm. Isso é inventário nominal, não equivalência dos argumentos ou resultados. `clear_shell`, por exemplo, oferece a função de limpar com outro nome que o `clear` Python.
 - Em 2026-12-25 entraram `paint`, `panelize`, `milldrills`, `millslots`, `open_gcode`, `open_svg`, `open_dxf` e as quatro primitivas `add_*`, com flags e resultados testados ([TERMINAL_TCL.md](../interface/TERMINAL_TCL.md)). Agora são **41 de 66 famílias** com correspondência. Faltam sobretudo consultas e alterações do sistema, `subtract`, `geo_cutout`, `follow`, `new_excellon`/`new_gerber` e `export_dxf`.
 - `ToolDefaults`: **219 definições em 35 grupos**. Não é o total de todos os controles/preferences nem permite calcular paridade contra a quantidade de chaves Python.
-- O guia tem **13 tópicos** no catálogo atual. Não representa documentação completa das 24 ferramentas; vários tópicos já cobrem mais de uma etapa.
+- O guia tem **15 tópicos** no catálogo atual (Paint e Milling entraram em 2026-12-25). Não representa documentação completa das 24 ferramentas; vários tópicos já cobrem mais de uma etapa.
 - Paint agora publica o TT e os campos CNC de cada fresa vinda da Tools Database (CAM-02); só as linhas manuais saem C1.
 - O limite de **10 MB** encontrado é da Tools Database. Não é um limite global de importação de placas.
 

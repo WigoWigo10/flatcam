@@ -167,6 +167,34 @@ controle mudar de id, o teste falha.
 | 18 | Gerar CNC Job | Cria o programa |
 | 19 | Restaurar padrões | Volta aos valores padrão da ferramenta |
 
+### Paint: onde fica cada controle
+
+![Painel Paint com os controles numerados como no guia](img/paint-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1 | Origem | Gerber ou Geometry com as áreas a pintar |
+| 2–4 | Diâmetros, Atualizar lista, Tabela de ferramentas | Uma linha por fresa |
+| 5–7 | Sobreposição, Margem, Método | Parâmetros da fresa selecionada |
+| 8–10 | Conectar caminhos, Contorno, Aplicar a todas | Acabamento e cópia dos valores |
+| 11–12 | Ordem, Rest machining | Sequência das fresas e usinagem do restante |
+| 13 | Escolher da base | Traz a fresa da Tools Database, com perfil TT e parâmetros CNC |
+| 14–18 | Todos, Um polígono, Selecionar, Objeto de referência e sua lista | O que pintar |
+| 19 | Prévia dos trajetos | Mostra o percurso sem criar objeto |
+| 20 | Pintar | Cria a Geometry _paint |
+
+### Milling: onde fica cada controle
+
+![Painel Milling com os controles numerados como no guia](img/milling-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1 | Excellon de origem | Objeto com os furos e rasgos |
+| 2 | Tabela de ferramentas | Ferramentas a fresar, com quantidade de furos e rasgos |
+| 3 | Diâmetro da ferramenta | Fresa, menor ou igual ao menor furo |
+| 4 | Escolher da base | Fresa da Tools Database, com parâmetros CNC |
+| 5–6 | Gerar para furos, Gerar para rasgos | Cria a Geometry de centro |
+
 ### Geometry → CNC Job: onde fica cada controle
 
 ![Painel Geometry → CNC Job com os controles numerados como no guia](img/cnc-painel.png)
