@@ -487,3 +487,22 @@ uma linha com erro como comando multilinha incompleto — aqui o primeiro erro p
 execução. Script é um arquivo numa aba, não um objeto do projeto: não é salvo dentro
 do `.fcnproj`/`.FlatPrj` (no Python é um `ScriptObject`). Quatro regressões FX em
 `ScriptingTest` e uma de realce em `CodeSyntaxTest`.
+
+### Incremento: PAR-01, primitivas, abertura de arquivos, panelize, fresagem de furos e Paint, 2026-12-25
+
+Onze famílias FlatCAM a mais, conferidas contra os `TclCommand*.py` de referência:
+
+| Comando (aliases) | Flags | Diferença em relação ao Python |
+|---|---|---|
+| `add_circle nome cx cy r` | — | Círculo com 64 passos (`geometry_circle_steps`); raio ≤ 0 é recusado. |
+| `add_rectangle nome x0 y0 x1 y1` | — | Igual. |
+| `add_polygon` (`add_poly`) / `add_polyline` | pares x y | Coordenadas ímpares, forma vazia ou inválida são recusadas em vez de virar `fail`. |
+| `open_svg` (`import_svg`), `open_dxf` | `-type geometry\|gerber`, `-outname` | Nome padrão é o nome do arquivo. Gerber sem forma fechada é recusado. |
+| `open_gcode` | `-outname` | Cria o CNC Job com a prévia do percurso. |
+| `panelize` (`pan`, `panel`) | `-columns -rows -spacing_columns -spacing_rows -box -outname` | O eixo omitido vale 1, porque no Python valia 0 e gerava objeto vazio. O espaçamento aceita decimais, porque o Python truncava com `int()`. `-use_thread` é aceito e ignorado. |
+| `milldrills` (`milld`), `millslots` (`mills`) | `-milled_dias lista\|all -diatol -tooldia -outname` | Mesma mensagem do Python para diâmetro inexistente. O diâmetro padrão vem da Milling Tool. |
+| `paint` | `-tooldia -overlap -order no\|fwd\|rev -offset -method -connect -contour -all -single x,y -box -outname` | O padrão de cada opção omitida vem das preferências do Paint. `laser_lines` é recusado, porque exige aperturas Gerber. `-box` pinta só a parte da origem dentro do objeto de referência. As ferramentas saem como C1, igual ao Python. |
+
+Testes: unidade em `TclFlatcamCommandsTest`. Sessão real em `TclLiveHostTest` com primitivas, arquivos SVG/DXF/G-code, painel 3×2, furos com tolerância e as três áreas do Paint.
+
+Ainda faltam, entre outros: `new_excellon`/`new_gerber`, `export_dxf`, `geo_cutout`, `follow`, `interiors`/`exteriors`, `subtract`, `nregions`, `set_origin` e as consultas e alterações do sistema (`get_sys`, `set_sys`, `list_sys`).

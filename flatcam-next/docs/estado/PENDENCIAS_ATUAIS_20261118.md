@@ -71,7 +71,7 @@ Este mapa reúne **42 pacotes de trabalho**, não 42 bugs nem 42 funcionalidades
 
 | ID · prioridade · tipo | Trabalho e critério de conclusão | Execução / referência |
 |---|---|---|
-| PAR-01 · P2 · Parcial | **Famílias de comandos FlatCAM no Tcl**. Conclui quando: Priorizar paint, panelize, milldrills/millslots, primitivas e abertura/exportação; verificar flags/resultados, não apenas nomes. | Autônomo. [TERMINAL_TCL.md](../interface/TERMINAL_TCL.md) |
+| PAR-01 · P2 · Parcial | **Famílias de comandos FlatCAM no Tcl**. Conclui quando: paint, panelize, milldrills/millslots, primitivas e abertura entregues em 2026-12-25; faltam sistema, subtract, geo_cutout, follow e exportação DXF; verificar flags/resultados, não apenas nomes. | Autônomo. [TERMINAL_TCL.md](../interface/TERMINAL_TCL.md) |
 | PAR-02 · P2 · Decidir | **Dialeto Tcl mais completo**. Conclui quando: Definir compatibilidade desejada para proc/catch/switch/string/array, quoting e listas; ampliar com testes de scripts reais. | Autônomo. [TERMINAL_TCL.md](../interface/TERMINAL_TCL.md) |
 | PAR-03 · P2 · Implementar | **Preferências gerais de mouse e cursor**. Conclui quando: Expor os controles do legado que fizerem sentido: forma/tamanho/espessura/cor e mapeamento de botões, com efeito real. | Autônomo. [PREFERENCIAS.md](../interface/PREFERENCIAS.md) |
 | PAR-04 · P2 · Inventariar | **Preferências restantes campo a campo**. Conclui quando: Mapear cada campo Python a um consumidor FX, diferença deliberada ou lacuna; não criar controles Qt/VisPy sem equivalente útil. | Autônomo. [PREFERENCIAS.md](../interface/PREFERENCIAS.md) |
@@ -138,7 +138,7 @@ Este mapa reúne **42 pacotes de trabalho**, não 42 bugs nem 42 funcionalidades
 ## Inventário conferido agora
 
 - Registro de comandos FX: **39 nomes/aliases FlatCAM**, além dos básicos do interpretador e dos comandos da UI do Terminal. Python: **66 famílias com aliases**; 30 têm algum nome correspondente e 36 não têm. Isso é inventário nominal, não equivalência dos argumentos ou resultados. `clear_shell`, por exemplo, oferece a função de limpar com outro nome que o `clear` Python.
-- Entre os nomes ainda sem correspondência estão `paint`, `panelize`, `milldrills`, `millslots`, `open_gcode`, `open_svg`, `open_dxf`, criação de primitivas e consultas/alterações do sistema. Parte dessas funções já existe na UI.
+- Em 2026-12-25 entraram `paint`, `panelize`, `milldrills`, `millslots`, `open_gcode`, `open_svg`, `open_dxf` e as quatro primitivas `add_*`, com flags e resultados testados ([TERMINAL_TCL.md](../interface/TERMINAL_TCL.md)). Agora são **41 de 66 famílias** com correspondência. Faltam sobretudo consultas e alterações do sistema, `subtract`, `geo_cutout`, `follow`, `new_excellon`/`new_gerber` e `export_dxf`.
 - `ToolDefaults`: **219 definições em 35 grupos**. Não é o total de todos os controles/preferences nem permite calcular paridade contra a quantidade de chaves Python.
 - O guia tem **13 tópicos** no catálogo atual. Não representa documentação completa das 24 ferramentas; vários tópicos já cobrem mais de uma etapa.
 - Inspeção de fonte confirma que Paint publica as ferramentas com `ToolProfile.C1`; faltam transporte do TT/CNC da DB e respectiva validação.
