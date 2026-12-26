@@ -68,6 +68,18 @@ final class Mach3ProbeFields {
 
     void resetConfirmation() { confirmation.setSelected(false); }
 
+    /** Tools Database probe values; a new value needs a new explicit confirmation. */
+    void apply(org.flatcam.app.project.CncJobDefaults suggestion) {
+        boolean changed = false;
+        if (suggestion.has(org.flatcam.app.project.CncJobDefaults.Field.PROBE_DEPTH)) {
+            depth.setText(suggestion.value(org.flatcam.app.project.CncJobDefaults.Field.PROBE_DEPTH)); changed = true;
+        }
+        if (suggestion.has(org.flatcam.app.project.CncJobDefaults.Field.PROBE_FEED)) {
+            feed.setText(suggestion.value(org.flatcam.app.project.CncJobDefaults.Field.PROBE_FEED)); changed = true;
+        }
+        if (changed) resetConfirmation();
+    }
+
     void reset(boolean metric) {
         resetConfirmation();
         depth.setText(metric ? "-5" : "-0.2");

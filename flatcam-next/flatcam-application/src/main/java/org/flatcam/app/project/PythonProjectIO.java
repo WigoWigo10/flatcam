@@ -267,7 +267,7 @@ public final class PythonProjectIO {
         try {
             var suggestions=new LinkedHashMap<Integer,CncJobDefaults>();
             var tools=object.getJSONObject("tools");
-            for (int id:parameters.keySet()) suggestions.put(id,CncJobDefaults.fromLegacy(tools.getJSONObject(Integer.toString(id)).getJSONObject("data"),true));
+            for (int id:parameters.keySet()) suggestions.put(id,CncJobDefaults.fromLegacy(tools.getJSONObject(Integer.toString(id)).getJSONObject("data"),true,CncJobDefaults.JOB));
             var resolved=CncJobDefaults.resolve(suggestions);
             if (!resolved.conflicts().isEmpty()) return null;
             var common=resolved.agreed(); var profile=common.preprocessor();

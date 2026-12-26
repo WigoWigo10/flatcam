@@ -31,9 +31,42 @@ class CncJobDefaultsTest {
         assertEquals(7., absent.positions(new GeometryJobOptions(7.,null,null,null,null,null,null)).startZ());
     }
     @ParameterizedTest @CsvSource({"ppname_g,not-a-controller", "feedrate_rapid,-1", "feedrate_rapid,NaN",
-            "toolchange,maybe", "endz,Infinity", "endxy,1", "toolchangexy,[1;NaN]"})
+            "toolchange,maybe", "endz,Infinity", "endxy,1", "toolchangexy,[1;NaN]",
+            "area_strategy,sideways", "area_exclusion,maybe", "z_pdepth,NaN", "area_overz,Infinity"})
     void unsafeValuesAreNotSilentlyDefaulted(String key, String value) {
         assertThrows(RuntimeException.class, () -> CncJobDefaults.fromLegacy(new JSONObject().put(key, value), false));
+    }
+    @Test void probeAndExclusionKeysAreAdvisoryAndNeverBlockTheJob() {
+        var a = CncJobDefaults.fromLegacy(new JSONObject("""
+                {"z_pdepth":-2,"feedrate_probe":75,"area_exclusion":false,"area_strategy":"over","area_overz":1.0}
+                """), false);
+        assertEquals("-2.0", a.value(CncJobDefaults.Field.PROBE_DEPTH));
+        assertEquals("75.0", a.value(CncJobDefaults.Field.PROBE_FEED));
+        assertEquals("false", a.value(CncJobDefaults.Field.EXCLUSION));
+        assertEquals("OVER", a.value(CncJobDefaults.Field.EXCLUSION_STRATEGY));
+        assertEquals("1.0", a.value(CncJobDefaults.Field.EXCLUSION_OVER_Z));
+        assertEquals(a, CncJobDefaults.fromJson(a.toJson()));
+        var drill = CncJobDefaults.fromLegacy(new JSONObject("""
+                {"tools_drill_z_pdepth":-1,"tools_drill_area_strategy":"Around","z_pdepth":-9}
+                """), true);
+        assertEquals("-1.0", drill.value(CncJobDefaults.Field.PROBE_DEPTH), "Drilling reads only tools_drill_* keys");
+        assertEquals("AROUND", drill.value(CncJobDefaults.Field.EXCLUSION_STRATEGY));
+
+        var b = CncJobDefaults.fromLegacy(new JSONObject("""
+                {"z_pdepth":-3,"feedrate_probe":75,"area_strategy":"OVER","ppname_g":"default"}
+                """), false);
+        var result = CncJobDefaults.resolve(Map.of(0, a, 1, b));
+        assertTrue(result.conflicts().isEmpty(), "a probe disagreement must not block a job that does not probe");
+        assertEquals(Map.of(CncJobDefaults.Field.PROBE_DEPTH, List.of(0, 1)), result.skipped());
+        assertFalse(result.agreed().has(CncJobDefaults.Field.PROBE_DEPTH));
+        assertEquals("75.0", result.agreed().value(CncJobDefaults.Field.PROBE_FEED));
+        assertEquals("OVER", result.agreed().value(CncJobDefaults.Field.EXCLUSION_STRATEGY));
+        assertTrue(result.skippedDescription().contains("Probe Z depth (ferramentas [0, 1])"));
+
+        assertTrue(CncJobDefaults.fromLegacy(new JSONObject("{\"z_pdepth\":null,\"area_overz\":\"\"}"), false).isEmpty(),
+                "an advisory value has no automatic meaning; null or blank is absent");
+        assertTrue(CncJobDefaults.fromLegacy(new JSONObject().put("z_pdepth", -2), false, CncJobDefaults.JOB).isEmpty());
+        assertTrue(CncJobDefaults.POSITIONS.stream().noneMatch(CncJobDefaults.Field::advisory));
     }
     @Test void signedZSuggestionsRemainDraftsAndRequireTheAppropriateOperationPolicy() {
         var raw=CncJobDefaults.fromLegacy(new JSONObject().put("startz",-2).put("toolchangez",0),false);

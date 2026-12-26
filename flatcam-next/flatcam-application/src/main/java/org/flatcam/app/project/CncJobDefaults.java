@@ -9,10 +9,22 @@ public record CncJobDefaults(Map<Field, String> values) {
     public enum Field {
         PREPROCESSOR("ppname_g", "Preprocessor"), RAPID_FEED("feedrate_rapid", "Feed rapids"),
         TOOL_CHANGE("toolchange", "Tool change"), START_Z("startz", "Start Z"), END_Z("endz", "End Z"),
-        END_XY("endxy", "End X,Y"), CHANGE_Z("toolchangez", "Tool change Z"), CHANGE_XY("toolchangexy", "Tool change X,Y");
+        END_XY("endxy", "End X,Y"), CHANGE_Z("toolchangez", "Tool change Z"), CHANGE_XY("toolchangexy", "Tool change X,Y"),
+        // Python copies these from the app defaults into every DB entry (no editor control), so they are advisory:
+        // a disagreement keeps the panel value instead of blocking the job.
+        PROBE_DEPTH("z_pdepth", "Probe Z depth"), PROBE_FEED("feedrate_probe", "Probe feed"),
+        EXCLUSION("area_exclusion", "Exclusion areas"), EXCLUSION_STRATEGY("area_strategy", "Exclusion strategy"),
+        EXCLUSION_OVER_Z("area_overz", "Exclusion Over Z");
         public final String legacyKey, label;
         Field(String key, String label) { legacyKey = key; this.label = label; }
+        public boolean advisory() { return ADVISORY.contains(this); }
     }
+    /** Fields that fill the Positions block. */
+    public static final Set<Field> POSITIONS = Collections.unmodifiableSet(EnumSet.range(Field.START_Z, Field.CHANGE_XY));
+    /** Fields that never block generation: their conflicts are reported and left out. */
+    public static final Set<Field> ADVISORY = Collections.unmodifiableSet(EnumSet.range(Field.PROBE_DEPTH, Field.EXCLUSION_OVER_Z));
+    /** Fields that shape the job itself: profile, tool change, rapids and positions. */
+    public static final Set<Field> JOB = Collections.unmodifiableSet(EnumSet.range(Field.PREPROCESSOR, Field.CHANGE_XY));
     public static final CncJobDefaults EMPTY = new CncJobDefaults(Map.of());
     public CncJobDefaults {
         var normalized = new EnumMap<Field, String>(Field.class);
@@ -28,10 +40,16 @@ public record CncJobDefaults(Map<Field, String> values) {
     public GeometryJobOptions positions(GeometryJobOptions base) { return positions(values, base); }
 
     public static CncJobDefaults fromLegacy(JSONObject data, boolean drilling) {
+        return fromLegacy(data, drilling, EnumSet.allOf(Field.class));
+    }
+    public static CncJobDefaults fromLegacy(JSONObject data, boolean drilling, Set<Field> fields) {
         var values = new EnumMap<Field, String>(Field.class);
-        for (Field field : Field.values()) {
+        for (Field field : fields) {
             String key = drilling ? field == Field.PREPROCESSOR ? "tools_drill_ppname_e" : "tools_drill_" + field.legacyKey : field.legacyKey;
-            if (data.has(key)) values.put(field, data.isNull(key) ? "None" : data.get(key).toString());
+            if (!data.has(key)) continue;
+            // An advisory value has no "automatic" meaning: null or blank is the same as absent.
+            if (field.advisory() && (data.isNull(key) || data.get(key).toString().isBlank())) continue;
+            values.put(field, data.isNull(key) ? "None" : data.get(key).toString());
         }
         var result = new CncJobDefaults(values);
         if (drilling && result.preprocessor() != null && !GCodePreprocessor.millingProfiles().contains(result.preprocessor()))
@@ -46,11 +64,15 @@ public record CncJobDefaults(Map<Field, String> values) {
         for (String key : json.keySet()) values.put(Field.valueOf(key), json.getString(key));
         return new CncJobDefaults(values);
     }
-    public record Resolution(CncJobDefaults agreed, Map<Field, List<Integer>> conflicts) {
-        public Resolution { conflicts = Map.copyOf(conflicts); }
-        public String description() {
-            return Arrays.stream(Field.values()).filter(conflicts::containsKey)
-                    .map(field -> field.label + " (ferramentas " + conflicts.get(field) + ")")
+    public record Resolution(CncJobDefaults agreed, Map<Field, List<Integer>> conflicts, Map<Field, List<Integer>> skipped) {
+        public Resolution { conflicts = Map.copyOf(conflicts); skipped = Map.copyOf(skipped); }
+        public Resolution(CncJobDefaults agreed, Map<Field, List<Integer>> conflicts) { this(agreed, conflicts, Map.of()); }
+        public String description() { return describe(conflicts); }
+        /** Advisory disagreements, left out so the panel keeps its own value. */
+        public String skippedDescription() { return describe(skipped); }
+        private static String describe(Map<Field, List<Integer>> fields) {
+            return Arrays.stream(Field.values()).filter(fields::containsKey)
+                    .map(field -> field.label + " (ferramentas " + fields.get(field) + ")")
                     .collect(java.util.stream.Collectors.joining("; "));
         }
     }
@@ -58,13 +80,15 @@ public record CncJobDefaults(Map<Field, String> values) {
     public static Resolution resolve(Map<Integer, CncJobDefaults> tools) {
         var agreed = new EnumMap<Field, String>(Field.class);
         var conflicts = new EnumMap<Field, List<Integer>>(Field.class);
+        var skipped = new EnumMap<Field, List<Integer>>(Field.class);
         for (Field field : Field.values()) {
             var supplied = new TreeMap<Integer, String>();
             tools.forEach((id, settings) -> { if (settings.has(field)) supplied.put(id, settings.value(field)); });
-            if (new HashSet<>(supplied.values()).size() > 1) conflicts.put(field, List.copyOf(supplied.keySet()));
+            if (new HashSet<>(supplied.values()).size() > 1)
+                (field.advisory() ? skipped : conflicts).put(field, List.copyOf(supplied.keySet()));
             else if (!supplied.isEmpty()) agreed.put(field, supplied.firstEntry().getValue());
         }
-        return new Resolution(new CncJobDefaults(agreed), conflicts);
+        return new Resolution(new CncJobDefaults(agreed), conflicts, skipped);
     }
     private static String normalize(Field field, String raw) {
         String text = raw.trim();
@@ -75,11 +99,18 @@ public record CncJobDefaults(Map<Field, String> values) {
                 if (profile != GCodePreprocessor.FX_PORTABLE && PythonProjectWriter.pythonProfile(profile).equalsIgnoreCase(text)) return profile.name();
             throw new IllegalArgumentException("Preprocessor da DB desconhecido: " + text);
         }
-        if (field == Field.TOOL_CHANGE) {
+        if (field == Field.TOOL_CHANGE || field == Field.EXCLUSION) {
             if (!text.equalsIgnoreCase("true") && !text.equalsIgnoreCase("false"))
-                throw new IllegalArgumentException("Tool change da DB exige true/false.");
+                throw new IllegalArgumentException(field.label + " da DB exige true/false.");
             return Boolean.toString(Boolean.parseBoolean(text));
         }
+        if (field == Field.EXCLUSION_STRATEGY) {
+            for (var strategy : CncExclusionArea.Strategy.values())
+                if (strategy.name().equalsIgnoreCase(text)) return strategy.name();
+            throw new IllegalArgumentException(field.label + " da DB exige over ou around.");
+        }
+        // Signs are checked where the value is used (probe cycle, new exclusion area), not at load.
+        if (field.advisory()) return Double.toString(Double.parseDouble(number(text)));
         boolean none = text.isEmpty() || text.equalsIgnoreCase("None") || text.equalsIgnoreCase("null");
         if (field == Field.END_XY || field == Field.CHANGE_XY) {
             if (none) return "None";

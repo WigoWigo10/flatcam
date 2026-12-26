@@ -6,6 +6,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import org.flatcam.app.project.CncJobDefaults;
 import org.flatcam.cam.gcode.*;
 import org.locationtech.jts.geom.*;
 
@@ -14,6 +15,8 @@ final class CncExclusionEditor {
     @FunctionalInterface interface AreaSelector { void select(boolean polygon,Consumer<Geometry> selected,Runnable cancelled); }
     private final CheckBox enabled=new CheckBox(I18n.text("ui.ec707badba9d"));
     private final TableView<CncExclusionArea> table=new TableView<>();
+    private final ComboBox<CncExclusionArea.Strategy> strategy=new ComboBox<>(FXCollections.observableArrayList(CncExclusionArea.Strategy.values()));
+    private final TextField over=new TextField();
     private final TitledPane view;
     CncExclusionEditor(GeometryJobOptions saved,String units,AreaSelector selector,Consumer<Geometry> preview) {
         this(saved.exclusionsEnabled(), saved.exclusions(), units, selector, preview);
@@ -29,9 +32,8 @@ final class CncExclusionEditor {
         height.setCellValueFactory(c -> new ReadOnlyStringWrapper(Double.toString(c.getValue().overZ())));
         table.getColumns().addAll(number,strategyCol,height); table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPrefHeight(130); table.setPlaceholder(new Label(I18n.text("ui.094b8f2019b4")));
-        var strategy=new ComboBox<CncExclusionArea.Strategy>(FXCollections.observableArrayList(CncExclusionArea.Strategy.values()));
         strategy.setId("cnc-exclusion-strategy"); strategy.setValue(CncExclusionArea.Strategy.AROUND);
-        var over=new TextField("IN".equalsIgnoreCase(units) ? Double.toString(20 / 25.4) : "20"); over.setId("cnc-exclusion-over-z"); over.setPrefColumnCount(5);
+        over.setText("IN".equalsIgnoreCase(units) ? Double.toString(20 / 25.4) : "20"); over.setId("cnc-exclusion-over-z"); over.setPrefColumnCount(5);
         over.disableProperty().bind(strategy.valueProperty().isNotEqualTo(CncExclusionArea.Strategy.OVER));
         var error=new Label(); error.getStyleClass().add("form-error-label"); error.setWrapText(true);
         Runnable clearError=()->error.setText("");
@@ -89,6 +91,16 @@ final class CncExclusionEditor {
     GeometryJobOptions applyTo(GeometryJobOptions positions) { return positions.withExclusions(enabled.isSelected(),List.copyOf(table.getItems())); }
     GCodeGenerator.DrillJobOptions applyTo(GCodeGenerator.DrillJobOptions options) {
         return options.withExclusions(enabled.isSelected(), List.copyOf(table.getItems()));
+    }
+    /** Tools Database values: strategy and Over Z seed new areas; the DB may switch exclusions on, never off,
+     *  because Python copies area_exclusion=false into every entry and that must not drop drawn keep-out areas. */
+    void apply(CncJobDefaults suggestion) {
+        if(suggestion.has(CncJobDefaults.Field.EXCLUSION_STRATEGY))
+            strategy.setValue(CncExclusionArea.Strategy.valueOf(suggestion.value(CncJobDefaults.Field.EXCLUSION_STRATEGY)));
+        if(suggestion.has(CncJobDefaults.Field.EXCLUSION_OVER_Z)) over.setText(suggestion.value(CncJobDefaults.Field.EXCLUSION_OVER_Z));
+        if(suggestion.has(CncJobDefaults.Field.EXCLUSION) && Boolean.parseBoolean(suggestion.value(CncJobDefaults.Field.EXCLUSION))) {
+            enabled.setSelected(true); view.setExpanded(true);
+        }
     }
     void restore(boolean active,List<CncExclusionArea> areas) {
         table.getSelectionModel().clearSelection();

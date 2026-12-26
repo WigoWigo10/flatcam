@@ -473,6 +473,10 @@ final class DrillGCodeToolPanel {
         rapidFeed.setTooltip(new Tooltip(I18n.text("ui.4bdfb9d10a59")));
         rapidFeed.disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
                 () -> !preprocessor.getValue().usesRapidFeed(), preprocessor.valueProperty()));
+        var savedOptions = initialSource.cncSettings() == null ? null : initialSource.cncSettings().options();
+        var exclusions = new CncExclusionEditor(savedOptions != null && savedOptions.exclusionsEnabled(),
+                savedOptions == null ? List.of() : savedOptions.exclusions(), initialSource.image().units(),
+                areaSelector, exclusionPreview);
         var commonDb = new CncJobDefaultsReview("drill", suggestion -> {
             if (suggestion.preprocessor() != null) preprocessor.setValue(suggestion.preprocessor());
             if (suggestion.has(org.flatcam.app.project.CncJobDefaults.Field.TOOL_CHANGE))
@@ -482,6 +486,8 @@ final class DrillGCodeToolPanel {
                     org.flatcam.app.project.CncJobDefaults.Field.END_XY, endMoveXY, org.flatcam.app.project.CncJobDefaults.Field.CHANGE_Z, toolChangeZ,
                     org.flatcam.app.project.CncJobDefaults.Field.CHANGE_XY, toolChangeXY).entrySet())
                 if (suggestion.has(entry.getKey())) entry.getValue().setText(suggestion.value(entry.getKey()));
+            probe.apply(suggestion);
+            exclusions.apply(suggestion);
         });
         commonDatabaseImport.set(matches -> {
             var values = new LinkedHashMap<Integer, org.flatcam.app.project.CncJobDefaults>();
@@ -513,10 +519,6 @@ final class DrillGCodeToolPanel {
         common.addRow(6, new Label(UiTerms.t("Preprocessor:")), preprocessor);
         common.addRow(7, new Label(UiTerms.t("Feed rapids:")), rapidFeed);
         common.add(profileHelp, 0, 8, 2, 1);
-        var savedOptions = initialSource.cncSettings() == null ? null : initialSource.cncSettings().options();
-        var exclusions = new CncExclusionEditor(savedOptions != null && savedOptions.exclusionsEnabled(),
-                savedOptions == null ? List.of() : savedOptions.exclusions(), initialSource.image().units(),
-                areaSelector, exclusionPreview);
 
         Label errorLabel = new Label();
         errorLabel.setId("drill-error");

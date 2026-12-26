@@ -346,8 +346,10 @@ final class GeometryCncToolPanel {
             for (var entry : Map.of(CncJobDefaults.Field.START_Z, startZ, CncJobDefaults.Field.END_Z, endZ,
                     CncJobDefaults.Field.END_XY, endXY, CncJobDefaults.Field.CHANGE_Z, changeZ, CncJobDefaults.Field.CHANGE_XY, changeXY).entrySet())
                 if (suggestion.has(entry.getKey())) entry.getValue().setText(suggestion.value(entry.getKey()));
-            if (suggestion.values().keySet().stream().anyMatch(field -> field.ordinal() >= CncJobDefaults.Field.START_Z.ordinal()))
+            if (suggestion.values().keySet().stream().anyMatch(CncJobDefaults.POSITIONS::contains))
                 positionsPane.setExpanded(true);
+            probe.apply(suggestion);
+            exclusions.apply(suggestion);
         });
 
         Label errorLabel = new Label();

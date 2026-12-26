@@ -76,6 +76,63 @@ class CncJobDefaultsPanelTest {
             return null;
         });
     }
+    @Test void probeAndExclusionSuggestionsSeedControlsAndDisagreementsDoNotBlock() throws Exception {
+        TerminalPanelTest.fx(() -> {
+            var path = path(); var tools = List.of(new ToolGeometry(.3,path),new ToolGeometry(.5,path));
+            var a = defaults("{z_pdepth:-2,feedrate_probe:40,area_exclusion:false,area_strategy:'over',area_overz:3}");
+            var b = defaults("{z_pdepth:-4,feedrate_probe:40,area_exclusion:false,area_strategy:'over',area_overz:3}");
+            var p = new GeometryGCodeParameters(3,.1,false,1,100,10000,true,300);
+            var settings = new GeometryCncSettings(GCodePreprocessor.FX_PORTABLE,null,Map.of(),Map.of(),ToolProfile.C1,Map.of(0,a,1,b));
+            var submitted = new AtomicReference<GeometryCncToolPanel.Result>();
+            var root = GeometryCncToolPanel.build("MM",path,tools,p,settings,submitted::set,() -> {});
+            layout(root);
+            assertEquals("40.0",field(root,"probe-feed").getText());
+            assertEquals("-5",field(root,"probe-depth").getText(),"disagreeing probe depth keeps the panel value");
+            assertTrue(((Label) root.lookup("#cnc-common-db-notice")).getText().contains("Probe Z depth"));
+            assertEquals(CncExclusionArea.Strategy.OVER,((ComboBox<?>) root.lookup("#cnc-exclusion-strategy")).getValue());
+            assertEquals("3.0",field(root,"cnc-exclusion-over-z").getText());
+            assertFalse(((CheckBox) root.lookup("#cnc-exclusions-enabled")).isSelected());
+            button(root,"cnc-generate").fire(); assertNotNull(submitted.get(),((Label) root.lookup("#cnc-error")).getText());
+            return null;
+        });
+    }
+    @Test void databaseMaySwitchExclusionsOnButNeverOff() throws Exception {
+        TerminalPanelTest.fx(() -> {
+            var p = new GeometryGCodeParameters(3,.1,false,1,100,10000,false,300);
+            for (boolean fromDb : new boolean[]{false, true}) {
+                var db = LegacyToolsDatabase.millingTools(new JSONObject("""
+                        {"1":{"tooldia":0.3,"data":{"tool_target":1,"cutz":-0.1,"travelz":3,"feedrate":100,
+                        "z_pdepth":-2,"area_exclusion":%s}}}
+                        """.formatted(fromDb)));
+                var root = GeometryCncToolPanel.build("MM",path(),List.of(),p,null,() -> db,ignored -> {},() -> {});
+                layout(root);
+                var enabled = (CheckBox) root.lookup("#cnc-exclusions-enabled");
+                enabled.setSelected(!fromDb);
+                button(root,"cnc-db-load").fire(); button(root,"cnc-db-apply").fire();
+                assertTrue(enabled.isSelected(), "DB area_exclusion=" + fromDb);
+                assertEquals("-2.0",field(root,"probe-depth").getText());
+            }
+            return null;
+        });
+    }
+    @Test void drillingTakesProbeAndExclusionFromToolsDrillKeys() throws Exception {
+        TerminalPanelTest.fx(() -> {
+            var image = new ExcellonParser().parse(List.of("M48","METRIC","T1C0.8","%","T1","X1.0Y0.0","M30"));
+            var source = new DrillGCodeToolPanel.SourceCandidate(new TreeItem<>("holes"),image,Map.of());
+            var db = LegacyToolsDatabase.drillTools(new JSONObject("""
+                    {"1":{"tooldia":0.8,"data":{"tool_target":2,"tools_drill_z_pdepth":-1.5,"tools_drill_feedrate_probe":30,
+                    "tools_drill_area_exclusion":true,"tools_drill_area_strategy":"around","z_pdepth":-9}}}
+                    """));
+            var root = DrillGCodeToolPanel.build(List.of(source),source,() -> db,ignored -> {},() -> {});
+            layout(root);
+            button(root,"drill-db-search").fire();
+            assertEquals("-1.5",field(root,"probe-depth").getText());
+            assertEquals("30.0",field(root,"probe-feed").getText());
+            assertTrue(((CheckBox) root.lookup("#cnc-exclusions-enabled")).isSelected());
+            assertEquals(CncExclusionArea.Strategy.AROUND,((ComboBox<?>) root.lookup("#cnc-exclusion-strategy")).getValue());
+            return null;
+        });
+    }
     @Test void drillingResolvesOnlySelectedToolsAndClearsImportsOnSourceSwitch() throws Exception {
         TerminalPanelTest.fx(() -> {
             var image = new ExcellonParser().parse(List.of("M48","METRIC","T1C0.8","T2C1.0","%","T1","X1.0Y0.0","T2","X2.0Y0.0","M30"));

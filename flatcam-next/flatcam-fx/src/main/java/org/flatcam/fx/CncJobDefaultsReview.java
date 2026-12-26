@@ -48,8 +48,11 @@ final class CncJobDefaultsReview {
         var resolved = CncJobDefaults.resolve(selected);
         apply.accept(resolved.agreed());
         conflicted = !resolved.conflicts().isEmpty();
-        notice.setText(conflicted ? I18n.text("ui.7fb35e301691") + resolved.description() + I18n.text("ui.19380c020ae9")
-                : selected.isEmpty() ? "" : I18n.text("ui.49ed97b8732d"));
+        String text = conflicted ? I18n.text("ui.7fb35e301691") + resolved.description() + I18n.text("ui.19380c020ae9")
+                : selected.isEmpty() ? "" : I18n.text("ui.49ed97b8732d");
+        // Advisory fields (probe, exclusions) never block: the panel keeps its own value and says so.
+        if (!resolved.skipped().isEmpty()) text += "\n" + I18n.text("cnc.db.skipped") + resolved.skippedDescription() + ".";
+        notice.setText(text);
         updateVisibility(conflicted);
     }
     private void updateVisibility(boolean conflict) {
