@@ -45,7 +45,8 @@ final class GuideFigures {
     private GuideFigures() { }
 
     /** The topics whose article draws a tool panel; the figure id equals the topic id. */
-    static final List<String> FIGURES = List.of("ncc", "isolation", "cutout", "drilling", "cnc", "panelize", "sided");
+    static final List<String> FIGURES = List.of("ncc", "isolation", "cutout", "drilling", "cnc", "panelize", "sided",
+            "paint", "milling");
 
     /** General articles whose figure is the main window map. */
     static final List<String> WINDOW_TOPICS = List.of("workflow", "import", "projects", "troubleshooting", "outline");
@@ -72,6 +73,8 @@ final class GuideFigures {
             case "cnc" -> "cnc-tools";
             case "panelize" -> "panelize-columns";
             case "sided" -> "sided-mirror";
+            case "paint" -> "paint-tools";
+            case "milling" -> "mill-tools";
             case WINDOW -> "window-plot";
             default -> throw new IllegalArgumentException("Unknown guide figure: " + figure);
         };
@@ -131,6 +134,14 @@ final class GuideFigures {
             }
             case "panelize" -> PanelizeToolPanel.build(new DemoPanelizeHost(board, outline), () -> { });
             case "sided" -> DoubleSidedToolPanel.build("MM", new DemoSidedHost(board, outline), () -> { });
+            case "paint" -> PaintToolPanel.build(new DemoPaintHost(board, outline), () -> { });
+            case "milling" -> {
+                var image = ExcellonImage.of("MM", Map.of(1, .8, 2, 3.0, 3, 2.0),
+                        List.of(new ExcellonImage.Drill(1, 5, 5), new ExcellonImage.Drill(2, 20, 15), new ExcellonImage.Drill(2, 30, 15)),
+                        List.of(new ExcellonImage.Slot(3, 5, 25, 15, 25)), FACTORY.createPolygon());
+                var source = new ExcellonMillingToolPanel.SourceCandidate(new TreeItem<>("furos.drl"), image);
+                yield ExcellonMillingToolPanel.build(List.of(source), source, result -> { }, () -> { });
+            }
             default -> throw new IllegalArgumentException("Unknown guide figure: " + figure);
         };
         Node form = built instanceof ScrollPane scroll ? scroll.getContent() : built;
@@ -159,6 +170,9 @@ final class GuideFigures {
         if (ids.contains("panelize-reference") && panel.lookup("#panelize-other-box") instanceof RadioButton other) other.setSelected(true);
         if (ids.contains("panelize-sources") && panel.lookup("#panelize-together") instanceof CheckBox together) together.setSelected(true);
         if (ids.contains("sided-box-object") && panel.lookup("#sided-ref-box") instanceof RadioButton box) box.setSelected(true);
+        if (ids.contains("paint-choose") && panel.lookup("#paint-select-single") instanceof RadioButton single) single.setSelected(true);
+        if ((ids.contains("paint-reference-object") || ids.contains("paint-select-reference"))
+                && panel.lookup("#paint-select-reference") instanceof RadioButton reference) reference.setSelected(true);
         if (ids.contains("sided-pick-point") && panel.lookup("#sided-ref-point") instanceof RadioButton point) point.setSelected(true);
         panel.applyCss(); // collapsed TitledPanes only expose their content once skinned
         for (String id : ids) {
@@ -183,6 +197,8 @@ final class GuideFigures {
             case "panelize-sources" -> "panelize-together";
             case "sided-box-object" -> "sided-ref-box";
             case "sided-pick-point" -> "sided-ref-point";
+            case "paint-choose" -> "paint-select-single";
+            case "paint-reference-object" -> "paint-select-reference";
             default -> id.startsWith("isolation-") ? "isolation-advanced" : null;
         };
     }
@@ -202,6 +218,24 @@ final class GuideFigures {
         @Override public void preview(PanelizeToolPanel.Request request, PanelizeToolPanel.PreviewOptions options,
                                       java.util.function.Consumer<String> state) { }
         @Override public void panelize(PanelizeToolPanel.Request request) { }
+    }
+
+    /** Demo host for the Paint figure. Picking, selecting areas and painting do nothing. */
+    private record DemoPaintHost(Geometry board, Geometry outline) implements PaintToolPanel.Host {
+        private static final TreeItem<String> COPPER = new TreeItem<>("placa.gtl");
+        private static final TreeItem<String> EDGE = new TreeItem<>("contorno.gko");
+        @Override public List<TreeItem<String>> sources() { return List.of(COPPER, EDGE); }
+        @Override public TreeItem<String> initialSource() { return COPPER; }
+        @Override public String units(TreeItem<String> item) { return "MM"; }
+        @Override public Geometry polygons(TreeItem<String> item) { return item == EDGE ? outline : board; }
+        @Override public void pickPoint(java.util.function.Consumer<Coordinate> onPoint) { }
+        @Override public void cancelPick() { }
+        @Override public void selectArea(Geometry source, boolean polygonShape, java.util.function.Consumer<Geometry> onArea,
+                                         Runnable onCancel) { }
+        @Override public void cancelAreaSelection() { }
+        @Override public void preview(Geometry geometry) { }
+        @Override public void paint(TreeItem<String> source, String units, Geometry polygons,
+                                    org.flatcam.cam.ncc.PaintParameters parameters) { }
     }
 
     /** Demo host for the two-sided figure. Picking and mirroring do nothing. */
@@ -405,6 +439,8 @@ final class GuideFigures {
             } else if ((window && (id.startsWith("window-menu-") || id.endsWith("-tab")))
                     || (panel.lookup("#" + id) instanceof RadioButton && b.getMinX() > 60)) { // above menus, tabs, inline radios
                 x = b.getMinX() + b.getWidth() / 2 - 11; y = b.getMinY() - 24;
+            } else if ("paint".equals(figure) && b.getMinX() > 60) { // Paint's fields share a row with their label
+                x = b.getMinX() - 17; y = b.getMinY() - 16;
             } else if (b.getMinX() >= 30) {                  // left of the control, never over its value
                 x = b.getMinX() - 27; y = b.getMinY() + b.getHeight() / 2 - 11;
             } else {

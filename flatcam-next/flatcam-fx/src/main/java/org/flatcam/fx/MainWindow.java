@@ -9045,6 +9045,19 @@ final class MainWindow implements TclFlatcamHost {
                     return I18n.text("guide.where.needs_object");
                 if (figure.equals("panelize")) openPanelizeTool(); else openDoubleSidedTool();
             }
+            case "paint" -> {
+                var items = new java.util.ArrayList<>(gerberByItem.keySet()); items.addAll(geometryByItem.keySet());
+                TreeItem<String> item = pick.apply(items);
+                if (item == null) return I18n.text("guide.where.needs_gerber");
+                projectTree.getSelectionModel().select(item);
+                openPaintTool();
+            }
+            case "milling" -> {
+                TreeItem<String> item = pick.apply(excellonByItem.keySet());
+                if (item == null) return I18n.text("guide.where.needs_excellon");
+                projectTree.getSelectionModel().select(item);
+                generateExcellonMilling(item, excellonByItem.get(item));
+            }
             default -> { return I18n.text("guide.where.unavailable"); }
         }
         return null;

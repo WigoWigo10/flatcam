@@ -15,12 +15,12 @@ import org.junit.jupiter.api.condition.OS;
 @EnabledOnOs(OS.WINDOWS)
 class HelpGuideFigureTest {
     @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"ncc", "isolation", "cutout", "drilling", "cnc", "panelize", "sided"})
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"ncc", "isolation", "cutout", "drilling", "cnc", "panelize", "sided", "paint", "milling"})
     void everyMarkedControlExistsInTheRealPanelInEveryLanguage(String topic) throws Exception {
         assertEquals(topic, GuideFigures.figureFor(topic));
         String key = "guide.topic." + topic + ".steps";
         List<String> reference = GuideFigures.marks(I18n.catalog(UiLanguage.PT_BR).get(key));
-        assertTrue(reference.size() >= 12, "the " + topic + " article should mark the panel controls it describes");
+        assertTrue(reference.size() >= (topic.equals("milling") ? 6 : 12), "the " + topic + " article should mark the panel controls it describes");
         int stepCount = I18n.catalog(UiLanguage.PT_BR).get(key).split("\n").length;
         for (UiLanguage language : UiLanguage.values()) {
             String steps = I18n.catalog(language).get(key);
