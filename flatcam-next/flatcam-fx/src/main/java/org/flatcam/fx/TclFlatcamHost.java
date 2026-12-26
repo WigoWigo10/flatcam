@@ -151,6 +151,26 @@ interface TclFlatcamHost {
         throw new TclException("Opening drawings is not available in this session.");
     }
 
+    /**
+     * Python's panelize: repeats a Gerber, Excellon or Geometry on a columns x rows grid whose step is the box
+     * object's size (the source itself when {@code boxName} is null) plus the spacing. Returns the published name.
+     */
+    default String panelize(String sourceName, String boxName, int columns, int rows, double spacingColumns,
+                            double spacingRows, String outname) throws TclException {
+        throw new TclException("Panelizing is not available in this session.");
+    }
+
+    /**
+     * Python's milldrills/millslots: centre-line Geometry to mill the holes ({@code slots} false) or slots of an
+     * Excellon with a smaller end mill. {@code diameters} null means every tool that has holes/slots of that kind;
+     * otherwise each value must match a tool, exactly at 4 decimals or within {@code tolerancePercent} (relative).
+     * {@code millDiameter} null uses the Milling Tool default. Returns the published name.
+     */
+    default String millHoles(String sourceName, boolean slots, List<Double> diameters, Double tolerancePercent,
+                             Double millDiameter, String outname) throws TclException {
+        throw new TclException("Milling holes is not available in this session.");
+    }
+
     /** Python's open_gcode: reads a G-code file into a CNC Job with its preview. */
     default String openGcode(Path file, String outname) throws IOException, TclException {
         throw new TclException("Opening G-code is not available in this session.");

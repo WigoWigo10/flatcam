@@ -313,6 +313,43 @@ class TclLiveHostTest {
         }
     }
 
+    @Test void panelizeCopiesTheSourceOnAGridWithDecimalSpacing() throws Exception {
+        try (Session session = new Session()) {
+            session.eval("new_geometry board; add_rectangle board 0 0 10 10");
+            session.eval("panelize board -columns 3 -rows 2 -spacing_columns 1.5 -spacing_rows 1");
+            Geometry panel = session.host.geometryOf("board_panelized").orElseThrow();
+            assertEquals(600, panel.getArea(), 1e-6);
+            assertEquals(33, panel.getEnvelopeInternal().getWidth(), 1e-9);
+            assertEquals(21, panel.getEnvelopeInternal().getHeight(), 1e-9);
+            session.eval("pan board -rows 2 -outname column");
+            assertEquals(200, session.host.geometryOf("column").orElseThrow().getArea(), 1e-6);
+            assertThrows(TclException.class, () -> session.eval("panelize board"));
+            assertThrows(TclException.class, () -> session.eval("panelize board -columns 0"));
+        }
+    }
+
+    @Test void milldrillsAndMillslotsMakeCentreLinePathsForTheChosenHoles(@TempDir Path directory) throws Exception {
+        try (Session session = new Session()) {
+            Path drill = directory.resolve("holes.drl");
+            Files.writeString(drill, "M48\nMETRIC\nT01C1.0\nT02C2.0\n%\nT01\nX10.0Y10.0\nT02\nX20.0Y10.0\nX30.0Y10.0\nM30\n");
+            session.host.openExcellon(drill, "holes");
+            session.eval("milldrills holes -tooldia 0.4");
+            Geometry all = session.host.geometryOf("holes_mill_drills").orElseThrow();
+            assertEquals(3, all.getNumGeometries(), all.toText());
+            session.eval("milld holes -milled_dias 2.0 -tooldia 0.4 -outname big");
+            Geometry big = session.host.geometryOf("big").orElseThrow();
+            assertEquals(2, big.getNumGeometries());
+            assertTrue(big.getEnvelopeInternal().getMinX() > 15);
+            var unknown = assertThrows(TclException.class, () -> session.eval("milldrills holes -milled_dias 1.5 -tooldia 0.4"));
+            assertTrue(unknown.getMessage().contains("not actual tool diameters"), unknown.getMessage());
+            session.eval("milldrills holes -milled_dias 1.5 -diatol 40 -tooldia 0.4 -outname tolerant");
+            assertEquals(3, session.host.geometryOf("tolerant").orElseThrow().getNumGeometries());
+            assertThrows(TclException.class, () -> session.eval("millslots holes -tooldia 0.4"));
+            session.eval("new_geometry geo");
+            assertThrows(TclException.class, () -> session.eval("milldrills geo"));
+        }
+    }
+
     @Test void openSvgDxfAndGcodeCreateObjectsInTheSession(@TempDir Path directory) throws Exception {
         try (Session session = new Session()) {
             Path svg = directory.resolve("logo.svg");

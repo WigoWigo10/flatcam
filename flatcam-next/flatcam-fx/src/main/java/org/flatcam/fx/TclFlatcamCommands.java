@@ -60,6 +60,8 @@ final class TclFlatcamCommands {
         registerDrawingExports(interpreter);
         registerPrimitives(interpreter);
         registerFileOpeners(interpreter);
+        registerPanelize(interpreter);
+        registerMillHoles(interpreter);
     }
 
     /** Keep the normal empty result, but disclose a name suffixed to avoid collisions. */
@@ -177,6 +179,61 @@ final class TclFlatcamCommands {
             try { return creationResult(outname, host.openGcode(file, outname)); }
             catch (IOException error) { throw new TclException("Could not open G-code file: " + error.getMessage()); }
         });
+    }
+
+    /**
+     * Python's TclCommandPanelize ({@code panelize|pan|panel name ?-columns n? ?-rows n? ?-spacing_columns d?
+     * ?-spacing_rows d? ?-box obj? ?-outname name? ?-use_thread bool?}). At least one of -columns/-rows is
+     * required, as in Python. Deliberate differences, both to avoid silently wrong panels: the one left out
+     * is 1 (Python used 0 and produced an empty object), and spacings keep their decimals (Python truncated
+     * them with int()). Spacing defaults to 5 in object units. {@code -use_thread} is accepted and ignored:
+     * Terminal commands already run off the UI thread.
+     */
+    private void registerPanelize(TclInterpreter interpreter) {
+        TclCommand panelize = (interp, words) -> {
+            TclArgs args = TclArgs.parse(words);
+            args.rejectUnknownOptions(java.util.Set.of("rows", "columns", "spacing_columns", "spacing_rows", "box",
+                    "outname", "use_thread"));
+            requirePositionals(args, 1, 1);
+            String name = args.positional(0);
+            if (!args.has("columns") && !args.has("rows"))
+                throw new TclException("Specify either -columns or -rows.");
+            int columns = args.intOrDefault("columns", 1), rows = args.intOrDefault("rows", 1);
+            if (columns < 1 || rows < 1) throw new TclException("-columns and -rows must be at least 1.");
+            double spacingColumns = args.doubleOrDefault("spacing_columns", 5), spacingRows = args.doubleOrDefault("spacing_rows", 5);
+            String box = args.has("box") ? args.requireOption("box") : null;
+            String outname = args.optionOrDefault("outname", name + "_panelized");
+            return creationResult(outname, host.panelize(name, box, columns, rows, spacingColumns, spacingRows, outname));
+        };
+        for (String alias : List.of("panelize", "pan", "panel")) interpreter.register(alias, panelize);
+    }
+
+    /**
+     * Python's TclCommandMillDrills ({@code milldrills|milld}) and TclCommandMillSlots ({@code millslots|mills}):
+     * {@code name ?-milled_dias d1,d2,...|all? ?-diatol pct? ?-tooldia d? ?-outname name? ?-use_thread bool?}.
+     * Without -tooldia the Milling Tool default is used (Python used its form value). -use_thread is ignored.
+     */
+    private void registerMillHoles(TclInterpreter interpreter) {
+        for (boolean slots : new boolean[]{false, true}) {
+            TclCommand mill = (interp, words) -> {
+                TclArgs args = TclArgs.parse(words);
+                args.rejectUnknownOptions(java.util.Set.of("milled_dias", "outname", "tooldia", "use_thread", "diatol"));
+                requirePositionals(args, 1, 1);
+                String name = args.positional(0);
+                List<Double> diameters = null;
+                String requested = args.optionOrDefault("milled_dias", "all").trim();
+                if (!requested.equalsIgnoreCase("all")) {
+                    diameters = new ArrayList<>();
+                    for (String part : requested.split(",")) if (!part.isBlank()) diameters.add(number(part));
+                    if (diameters.isEmpty()) throw new TclException("-milled_dias must list diameters or be 'all'.");
+                }
+                Double tolerance = args.has("diatol") ? Math.max(0, Math.min(100, number(args.requireOption("diatol")))) : null;
+                Double millDiameter = args.has("tooldia") ? number(args.requireOption("tooldia")) : null;
+                String outname = args.optionOrDefault("outname", name + (slots ? "_mill_slots" : "_mill_drills"));
+                return creationResult(outname, host.millHoles(name, slots, diameters, tolerance, millDiameter, outname));
+            };
+            for (String alias : slots ? List.of("millslots", "mills") : List.of("milldrills", "milld")) interpreter.register(alias, mill);
+        }
     }
 
     private static Path filePath(String text) throws TclException {

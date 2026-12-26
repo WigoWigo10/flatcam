@@ -5137,18 +5137,7 @@ final class MainWindow implements TclFlatcamHost {
                 int position = index;
                 org.flatcam.cam.ProgressCallback progress = fraction -> context.reportProgress(
                         (position + fraction) / sources.size(), I18n.text("ui.afe5b21d52c1") + input.name() + "...");
-                if (input.version() instanceof GerberImage gerber) {
-                    GerberImage panel = Panelize.gerber(gerber, request.layout(), context::isCancelled, progress);
-                    outcomes.add(new PanelizeOutcome(request.gerberAsGeometry() ? null : panel, null,
-                            request.gerberAsGeometry() ? new GeometryJoin.Joined(panel.solidGeometry(), false, List.of()) : null, gerber.units()));
-                } else if (input.version() instanceof ExcellonImage excellon) {
-                    outcomes.add(new PanelizeOutcome(null, Panelize.excellon(excellon, request.layout(), context::isCancelled, progress), null, excellon.units()));
-                } else {
-                    GeometryEntry geometry = (GeometryEntry) input.version();
-                    var joined=Panelize.geometry(geometry.units(),geometry.geometry(),geometry.strokeOnly(),geometry.tools(),request.layout(),context::isCancelled,progress);
-                    var target=geometry.machiningTarget()==null ? null : geometry.machiningTarget().panelized(request.layout(),geometry.tools(),joined.tools(),context::isCancelled);
-                    outcomes.add(new PanelizeOutcome(null,null,joined,geometry.units(),target));
-                }
+                outcomes.add(panelizeOutcome(input.version(), request.layout(), request.gerberAsGeometry(), context::isCancelled, progress));
             }
             context.checkCancelled(); return List.copyOf(outcomes);
         }, cncPreviewProgress(owner));
@@ -5185,8 +5174,28 @@ final class MainWindow implements TclFlatcamHost {
                 });
     }
 
+    /** One source repeated on the layout; shared by the Panelize panel and the Tcl {@code panelize} command. */
+    private static PanelizeOutcome panelizeOutcome(Object version, Panelize.Layout layout, boolean gerberAsGeometry,
+                                                   org.flatcam.cam.CancellationToken cancellation, org.flatcam.cam.ProgressCallback progress) {
+        if (version instanceof GerberImage gerber) {
+            GerberImage panel = Panelize.gerber(gerber, layout, cancellation, progress);
+            return new PanelizeOutcome(gerberAsGeometry ? null : panel, null,
+                    gerberAsGeometry ? new GeometryJoin.Joined(panel.solidGeometry(), false, List.of()) : null, gerber.units());
+        }
+        if (version instanceof ExcellonImage excellon)
+            return new PanelizeOutcome(null, Panelize.excellon(excellon, layout, cancellation, progress), null, excellon.units());
+        GeometryEntry geometry = (GeometryEntry) version;
+        var joined = Panelize.geometry(geometry.units(), geometry.geometry(), geometry.strokeOnly(), geometry.tools(), layout, cancellation, progress);
+        var target = geometry.machiningTarget() == null ? null
+                : geometry.machiningTarget().panelized(layout, geometry.tools(), joined.tools(), cancellation);
+        return new PanelizeOutcome(null, null, joined, geometry.units(), target);
+    }
+
     private TreeItem<String> publishPanelized(CamInput input, PanelizeOutcome outcome) {
-        String name = uniqueDerivedName(input.name() + "_panelized");
+        return publishPanelized(input, outcome, uniqueDerivedName(input.name() + "_panelized"));
+    }
+
+    private TreeItem<String> publishPanelized(CamInput input, PanelizeOutcome outcome, String name) {
         TreeItem<String> created;
         if (outcome.gerber() != null) {
             created = addGerberToProject(name, null, outcome.gerber());
@@ -9611,6 +9620,81 @@ final class MainWindow implements TclFlatcamHost {
             refreshPlotSelectionOutline();
             if (projectTree.getSelectionModel().getSelectedItem() == source.item()) showProperties(source.item());
             return null;
+        });
+    }
+
+    @Override
+    public String panelize(String sourceName, String boxName, int columns, int rows, double spacingColumns,
+                           double spacingRows, String outname) throws TclException {
+        requireWorkerCommand();
+        TclSource source = tclSource(sourceName);
+        if (source.kind() == Kind.CNC_JOB) throw new TclException("CNC Jobs cannot be panelized; panelize the source object instead.");
+        TclSource box = boxName == null ? source : tclSource(boxName);
+        if (box.geometry() == null || box.geometry().isEmpty()) throw new TclException("The box object " + box.name() + " has no bounds.");
+        var envelope = box.geometry().getEnvelopeInternal();
+        Panelize.Layout layout;
+        try {
+            layout = Panelize.layout(new double[]{envelope.getMinX(), envelope.getMinY(), envelope.getMaxX(), envelope.getMaxY()},
+                    columns, rows, spacingColumns, spacingRows, Double.NaN, Double.NaN);
+        } catch (IllegalArgumentException invalid) { throw new TclException(invalid.getMessage()); }
+        TclExecution.phase(I18n.text("ui.afe5b21d52c1") + sourceName + "...");
+        PanelizeOutcome outcome = panelizeOutcome(source.version(), layout, false, TclExecution.cancellation(),
+                TclExecution.progress(I18n.text("ui.afe5b21d52c1") + sourceName));
+        TclExecution.cancellation().throwIfCancellationRequested();
+        return TclExecution.onFx(() -> {
+            checkTclSource(source);
+            if (box != source) checkTclSource(box);
+            String actual = uniqueDerivedName(outname);
+            plotAreaView.beginBatchUpdate();
+            try { publishPanelized(new CamInput(source.item(), source.name(), source.version()), outcome, actual); }
+            finally { plotAreaView.endBatchUpdate(); }
+            return actual;
+        });
+    }
+
+    @Override
+    public String millHoles(String sourceName, boolean slots, List<Double> diameters, Double tolerancePercent,
+                            Double millDiameter, String outname) throws TclException {
+        requireWorkerCommand();
+        TclSource source = tclSource(sourceName);
+        if (!(source.version() instanceof ExcellonImage image))
+            throw new TclException("Only Excellon objects can be " + (slots ? "slot-milled" : "mill-drilled") + ", got " + sourceName + ".");
+        Set<Integer> present = new java.util.TreeSet<>();
+        if (slots) image.slots().forEach(slot -> present.add(slot.toolId()));
+        else image.drills().forEach(drill -> present.add(drill.toolId()));
+        if (present.isEmpty()) throw new TclException("The Excellon object has no " + (slots ? "slots" : "drills") + ": " + sourceName);
+        Set<Integer> tools = new java.util.TreeSet<>();
+        if (diameters == null) tools.addAll(present);
+        else for (double requested : diameters) {
+            boolean matched = false;
+            for (var tool : image.toolDiameters().entrySet()) {
+                double actual = tool.getValue();
+                boolean same = tolerancePercent == null
+                        ? Math.round(actual * 1e4) == Math.round(requested * 1e4)
+                        : Math.abs(actual - requested) <= tolerancePercent / 100 * Math.max(Math.abs(actual), Math.abs(requested));
+                if (same) { tools.add(tool.getKey()); matched = true; }
+            }
+            if (!matched) throw new TclException("One or more tool diameters of the " + (slots ? "slots" : "drills")
+                    + " to be milled passed to the TclCommand are not actual tool diameters in the Excellon object.");
+        }
+        tools.retainAll(present);
+        if (tools.isEmpty()) throw new TclException("The chosen tools have no " + (slots ? "slots" : "drills") + " to mill.");
+        double diameter;
+        if (millDiameter != null) diameter = millDiameter;
+        else try { diameter = Double.parseDouble(ToolDefaults.text("milling.tooldia", "MM".equalsIgnoreCase(image.units()))); }
+        catch (NumberFormatException invalid) { throw new TclException("The Milling Tool default diameter is not a number."); }
+        TclExecution.phase(I18n.text("ui.5fa008176b6f"));
+        Geometry geometry;
+        try {
+            geometry = ExcellonMillingGenerator.generate(image, tools, diameter,
+                    slots ? ExcellonMillingGenerator.Kind.SLOTS : ExcellonMillingGenerator.Kind.DRILLS, TclExecution.cancellation());
+        } catch (IllegalArgumentException invalid) { throw new TclException(invalid.getMessage()); }
+        TclExecution.cancellation().throwIfCancellationRequested();
+        return TclExecution.onFx(() -> {
+            checkTclSource(source);
+            String actual = uniqueDerivedName(outname);
+            addGeometryToProject(actual, sourceName, image.units(), geometry, true, List.of(new ToolGeometry(diameter, geometry)));
+            return actual;
         });
     }
 
