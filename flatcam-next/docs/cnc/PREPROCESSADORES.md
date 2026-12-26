@@ -215,7 +215,12 @@ não a paridade completa de todos os parâmetros nem a validação física.
   de sondagem de Drilling também são recuperados. O operador deve reconfirmar
   os cuidados ao abrir o painel; a confirmação nunca é salva. O programa gerado
   permanece embutido no projeto.
-  Compensações de mesa, Start Z separado e parâmetros individuais adicionais
+  **Start Z com sonda (26/12/2026):** como no `Toolchange_Probe_MACH3.py`, o
+  Start Z informado substitui o Tool change Z da sonda apenas na primeira troca
+  (Geometry e Drilling); as demais usam o Tool change Z da sonda. Precisa ser
+  pelo menos o Travel Z da primeira ferramenta. Tool change X/Y e as demais
+  posições comuns seguem recusados com sonda: o X/Y vem do painel da sonda.
+  Compensações de mesa e parâmetros individuais adicionais
   do Python permanecem pendentes. Testes de software não certificam sondagem real.
 
 ## Persistência das configurações CNC
@@ -236,10 +241,10 @@ não a paridade completa de todos os parâmetros nem a validação física.
   dados daquele objeto, sem reutilizar a confirmação ou os globais de outro.
   IDs salvos que não existem mais não selecionam outras ferramentas; o painel
   avisa e, se não sobrou nenhuma, bloqueia a geração até selecionar ferramentas.
-  Start Z e posição XY explícita de troca são opcionais e disponíveis somente
+  Start Z (também com sonda Mach3) e posição XY explícita de troca são opcionais; a posição XY só existe
   em fresagem sem sondagem/Roland neste port. A troca respeita exclusões e
   exige altura >= maior Travel Z. Detalhes em `CNC_EXCLUSIONS.md`; o Start Z
-  separado de Mach3 com sonda continua pendente, como descrito acima.
+  de Mach3 com sonda vale para a primeira troca, como descrito acima.
 - **Compatibilidade:** novos campos são opcionais no formato nativo v2; projetos
   antigos seguem abrindo com FX portable/defaults anteriores. Configuração nova
   inválida ou perfil desconhecido recusa a abertura, sem substituir silenciosamente
