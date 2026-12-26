@@ -230,6 +230,50 @@ controle mudar de id, o teste falha.
 | 6–10 | Z início, Z dispensa, Z parada, Avanço XY, Velocidade frente | Parâmetros da dispensadora |
 | 11–12 | Geometria de pasta, Gerar CNC Job | Segunda etapa: o G-code |
 
+### Fiducials: onde fica cada controle
+
+![Painel Fiducials com os controles numerados como no guia](img/fiducials-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–2 | Gerber de cobre, Tamanho | Onde e de que tamanho ficam as marcas |
+| 3–6 | Automático, Margem, Manual, Segundo fiducial | Posição das marcas |
+| 7–9 | Circular, Cruz, Espessura | Forma da marca |
+| 10 | Adicionar fiduciais | Cria o Gerber com as marcas |
+| 11–12 | Máscara de solda, Adicionar aberturas | Abre a máscara sobre as marcas |
+
+### Copper Thieving: onde fica cada controle
+
+![Painel Copper Thieving com os controles numerados como no guia](img/thieving-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–4 | Gerber, Distância, Margem, Área mínima | Origem e afastamentos do preenchimento |
+| 5–9 | O próprio objeto, Áreas desenhadas, Desenhar área, Objeto de referência e sua lista | Onde preencher |
+| 10–12 | Sólido, Pontos, Adicionar Copper Thieving | Padrão e criação do Gerber _thief |
+| 13–15 | Margem, Espessura, Adicionar Robber Bar | Moldura de cobre na borda |
+| 16–20 | Máscara de solda, Distância, Ambos, Gerar máscara, Área galvanizada | Máscara para galvanoplastia por padrão |
+
+### Optimal: onde fica cada controle
+
+![Painel Optimal com os controles numerados como no guia](img/optimal-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–3 | Gerber a analisar, Precisão, Encontrar | Inicia a busca |
+| 4–5 | Distância mínima, Pares | Maior fresa que isola tudo e quantos pontos têm essa distância |
+| 6–8 | Locais, Outras distâncias, Locais da distância escolhida | Leva até cada ponto no desenho |
+
+### Calculadoras: onde fica cada controle
+
+![Painel Calculadoras com os controles numerados como no guia](img/calculators-painel.png)
+
+| Nº | Controle | Para que serve |
+| --- | --- | --- |
+| 1–2 | MM, INCH | Conversão de unidades |
+| 3–7 | Diâmetro da ponta, Tip Angle, Profundidade, Calculate, Diâmetro da ferramenta | Largura de corte da fresa em V |
+| 8–14 | Comprimento, Largura, Densidade, Crescimento, Calculate, Corrente, Tempo | Galvanoplastia |
+
 ### Geometry → CNC Job: onde fica cada controle
 
 ![Painel Geometry → CNC Job com os controles numerados como no guia](img/cnc-painel.png)
