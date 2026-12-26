@@ -5309,6 +5309,14 @@ final class MainWindow implements TclFlatcamHost {
                               TreeItem<String> reference, Geometry referenceGeometry) {
                 runPaintGeneration(item, units, polygons, parameters, reference, referenceGeometry);
             }
+            @Override
+            public void paint(TreeItem<String> item, String units, Geometry polygons, PaintParameters parameters,
+                              TreeItem<String> reference, Geometry referenceGeometry,
+                              Map<Double, org.flatcam.cam.geometry.ToolProfile> profiles,
+                              Map<Double, LegacyToolsDatabase.MillingTool> machining) {
+                runPaintGeneration(item, units, polygons, parameters, reference, referenceGeometry, false, () -> true,
+                        profiles, machining);
+            }
         }, () -> {
             plotAreaView.cancelPlacement();
             closeToolPanel();
@@ -5328,6 +5336,13 @@ final class MainWindow implements TclFlatcamHost {
 
     private void runPaintGeneration(TreeItem<String> item,String units,Geometry polygons,PaintParameters params,
             TreeItem<String> reference,Geometry referenceGeometry,boolean previewOnly,java.util.function.BooleanSupplier current) {
+        runPaintGeneration(item,units,polygons,params,reference,referenceGeometry,previewOnly,current,Map.of(),Map.of());
+    }
+
+    /** {@code profiles}/{@code machining}: each diameter's TT and Tools Database CNC fields; missing ones stay C1 with panel defaults. */
+    private void runPaintGeneration(TreeItem<String> item,String units,Geometry polygons,PaintParameters params,
+            TreeItem<String> reference,Geometry referenceGeometry,boolean previewOnly,java.util.function.BooleanSupplier current,
+            Map<Double, org.flatcam.cam.geometry.ToolProfile> profiles, Map<Double, LegacyToolsDatabase.MillingTool> machining) {
         CamGenerationState before;
         try {
             var gerber=gerberByItem.get(item);var geometry=geometryByItem.get(item);
@@ -5370,10 +5385,11 @@ final class MainWindow implements TclFlatcamHost {
                         List<ToolGeometry> tools = result.toolResults().stream()
                                 .filter(toolResult -> !toolResult.isEmpty())
                                 .map(toolResult -> new ToolGeometry(toolResult.toolDiameter(), toolResult.geometry(),
-                                        ToolProfile.C1))
+                                        profiles.getOrDefault(toolResult.toolDiameter(), ToolProfile.C1)))
                                 .toList();
                         TreeItem<String> generated = addGeometryToProject(uniqueDerivedName(item.getValue() + "_paint"),
                                 item.getValue(), units, result.geometry(), true, tools);
+                        applyCamMachining(generated, machining);
                         var entry=geometryByItem.get(generated);
                         boolean regional=params.toolDiameters().stream().anyMatch(d->params.settingsFor(d).method().prefersSourceOrder());
                         var defaults=regional?RegionLinesUi.sourceOrder(units,tools.size(),entry.cncDefaults()):entry.cncDefaults();

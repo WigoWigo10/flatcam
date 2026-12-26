@@ -72,15 +72,29 @@ final class PaintToolPanel {
             paint(source, units, polygons, parameters);
         }
 
+        /** The Paint run plus each diameter's TT and imported CNC fields (Tools Database). */
+        default void paint(TreeItem<String> source, String units, Geometry polygons, PaintParameters parameters,
+                           TreeItem<String> reference, Geometry referenceGeometry,
+                           java.util.Map<Double, org.flatcam.cam.geometry.ToolProfile> profiles,
+                           java.util.Map<Double, org.flatcam.app.project.LegacyToolsDatabase.MillingTool> machining) {
+            paint(source, units, polygons, parameters, reference, referenceGeometry);
+        }
+
         default List<org.flatcam.app.project.LegacyToolsDatabase.PaintTool> databaseTools() { return List.of(); }
     }
 
     private static final class ToolRow {
         double diameter; String[] settings;
+        org.flatcam.cam.geometry.ToolProfile profile = org.flatcam.cam.geometry.ToolProfile.C1;
+        org.flatcam.app.project.LegacyToolsDatabase.MillingTool machining;
         ToolRow(double diameter, String[] settings) { this.diameter = diameter; this.settings = settings; }
     }
-    private record ToolState(double diameter, List<String> settings) {
-        ToolRow row() { return new ToolRow(diameter, settings.toArray(String[]::new)); }
+    private record ToolState(double diameter, List<String> settings, org.flatcam.cam.geometry.ToolProfile profile,
+                             org.flatcam.app.project.LegacyToolsDatabase.MillingTool machining) {
+        ToolRow row() {
+            ToolRow row = new ToolRow(diameter, settings.toArray(String[]::new));
+            row.profile = profile; row.machining = machining; return row;
+        }
     }
 
     private static final GeometryFactory FACTORY = new GeometryFactory();
@@ -415,6 +429,7 @@ final class PaintToolPanel {
             }
             var importedRow = toolTable.getItems().stream().filter(row -> row.diameter == diameter).findFirst().orElseThrow();
             toolTable.getSelectionModel().clearAndSelect(toolTable.getItems().indexOf(importedRow));
+            importedRow.profile = selected.profile(); importedRow.machining = selected.machining();
             overlap.setText(Double.toString(p.overlapFraction() * 100)); margin.setText(Double.toString(p.offset()));
             method.setValue(p.method()); connect.setSelected(p.connect()); contour.setSelected(p.contour());
             Double importedAngle = p.settingsFor(diameter).lineAngleDegrees();
@@ -479,8 +494,16 @@ final class PaintToolPanel {
                             reference.isSelected()?selectionReference[0]:null,()->previewRequested[0]&&previewVersion.get()==version);
                 } else {
                     invalidatePreview.run();
+                    var profiles = new java.util.LinkedHashMap<Double, org.flatcam.cam.geometry.ToolProfile>();
+                    var machining = new java.util.LinkedHashMap<Double, org.flatcam.app.project.LegacyToolsDatabase.MillingTool>();
+                    for (ToolRow row : active) {
+                        profiles.put(row.diameter, row.profile);
+                        if (row.machining != null) machining.put(row.diameter, row.machining.diameter() == row.diameter ? row.machining
+                                : new org.flatcam.app.project.LegacyToolsDatabase.MillingTool(row.machining.name(), row.diameter,
+                                row.machining.profile(), row.machining.parameters(), row.machining.tip(), row.machining.jobDefaults()));
+                    }
                     host.paint(item, units, polygons, parameters, reference.isSelected() ? selectionReferenceItem[0] : null,
-                            reference.isSelected() ? selectionReference[0] : null);
+                            reference.isSelected() ? selectionReference[0] : null, profiles, machining);
                 }
             } catch (IllegalArgumentException invalid) {
                 errorLabel.setText(invalid.getMessage());
@@ -544,7 +567,7 @@ final class PaintToolPanel {
         });
         var history = new CamTableHistory<>(panel, toolTable, () -> {
             if (!syncing[0]) editing[0].settings = capture.get();
-            return toolTable.getItems().stream().map(row -> new ToolState(row.diameter, List.of(row.settings))).toList();
+            return toolTable.getItems().stream().map(row -> new ToolState(row.diameter, List.of(row.settings), row.profile, row.machining)).toList();
         }, states -> {
             syncing[0] = true;
             try {

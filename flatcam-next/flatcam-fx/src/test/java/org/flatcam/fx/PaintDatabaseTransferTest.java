@@ -23,8 +23,11 @@ class PaintDatabaseTransferTest {
             var item = new TreeItem<>("board");
             var geometry = new GeometryFactory().toGeometry(new Envelope(0,20,0,20));
             var output = new AtomicReference<PaintParameters>();
+            var machining = MainIsolationMachiningTest.db(0.5, org.flatcam.cam.geometry.ToolProfile.C2, 77);
             var db = new LegacyToolsDatabase.PaintTool("fine",
-                    new PaintParameters(List.of(0.5),0.6,1,NccMethod.LINES,false,true,NccOrder.NONE,true));
+                    new PaintParameters(List.of(0.5),0.6,1,NccMethod.LINES,false,true,NccOrder.NONE,true),
+                    org.flatcam.cam.geometry.ToolProfile.C2, machining);
+            var toolData = new AtomicReference<List<Object>>();
             var root = PaintToolPanel.build(new PaintToolPanel.Host() {
                 public List<TreeItem<String>> sources() { return List.of(item); }
                 public TreeItem<String> initialSource() { return item; }
@@ -36,6 +39,12 @@ class PaintDatabaseTransferTest {
                 public void cancelAreaSelection() { }
                 public void preview(Geometry shape) { }
                 public void paint(TreeItem<String> source, String units, Geometry polygons, PaintParameters p) { output.set(p); }
+                public void paint(TreeItem<String> source, String units, Geometry polygons, PaintParameters p,
+                                  TreeItem<String> reference, Geometry referenceGeometry,
+                                  java.util.Map<Double, org.flatcam.cam.geometry.ToolProfile> profiles,
+                                  java.util.Map<Double, LegacyToolsDatabase.MillingTool> imported) {
+                    output.set(p); toolData.set(List.of(profiles, imported));
+                }
                 public List<LegacyToolsDatabase.PaintTool> databaseTools() { return List.of(db); }
             }, () -> {});
             PanelTooltips.install(root,"Paint Tool");
@@ -57,6 +66,9 @@ class PaintDatabaseTransferTest {
             ((Button) root.lookup("#paint-generate")).fire();
             assertNotNull(output.get());
             assertEquals(0.35, output.get().settingsFor(0.3).overlapFraction());
+            assertEquals(java.util.Map.of(0.3, org.flatcam.cam.geometry.ToolProfile.C1, 0.5, org.flatcam.cam.geometry.ToolProfile.C2),
+                    toolData.get().get(0), "only the imported row takes the database TT");
+            assertEquals(java.util.Map.of(0.5, machining), toolData.get().get(1));
             assertEquals(0.6, output.get().settingsFor(0.5).overlapFraction());
             assertEquals(NccOrder.REVERSE,output.get().order());
             assertFalse(output.get().restMachining());

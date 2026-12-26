@@ -35,10 +35,10 @@ import org.locationtech.jts.geom.*;
 class MainCamFlowTest {
     @TempDir Path directory;
     private static final GeometryFactory FACTORY = new GeometryFactory();
-    private static Field field(String name) throws Exception {
+    static Field field(String name) throws Exception {
         var field = MainWindow.class.getDeclaredField(name); field.setAccessible(true); return field;
     }
-    private static Object invoke(MainWindow window, String name, Class<?>[] types, Object... values) throws Exception {
+    static Object invoke(MainWindow window, String name, Class<?>[] types, Object... values) throws Exception {
         Method method = MainWindow.class.getDeclaredMethod(name, types); method.setAccessible(true);
         return method.invoke(window, values);
     }
