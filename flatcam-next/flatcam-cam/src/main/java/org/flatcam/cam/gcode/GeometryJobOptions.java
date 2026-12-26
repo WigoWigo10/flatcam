@@ -60,6 +60,9 @@ public record GeometryJobOptions(Double startZ, Double endZ, Double endX, Double
     public GeometryJobOptions withZPolicy(MachiningZPolicy policy) {
         return new GeometryJobOptions(startZ,endZ,endX,endY,toolChangeZ,toolChangeX,toolChangeY,exclusionsEnabled,exclusions,routing,travelClearance,policy);
     }
+    private GeometryJobOptions withStartZ(Double value) {
+        return new GeometryJobOptions(value,endZ,endX,endY,toolChangeZ,toolChangeX,toolChangeY,exclusionsEnabled,exclusions,routing,travelClearance,zPolicy);
+    }
     public boolean isAutomatic() {
         return startZ==null && endZ==null && endX==null && toolChangeZ==null && toolChangeX==null && !exclusionsEnabled
                 && routing.equals(CncRouting.LEGACY) && travelClearance==GeometryTravelClearance.JOB_MAXIMUM;
@@ -72,7 +75,9 @@ public record GeometryJobOptions(Double startZ, Double endZ, Double endX, Double
                 throw new IllegalArgumentException("Laser permite End Z/XY; Start Z, troca mecanica, exclusoes e roteamento avancado ainda nao sao suportados.");
             return;
         }
-        if (!isAutomatic() && (profile.isLaser() || profile.isPlotter() || profile.isRoland() || profile.requiresProbe()))
+        // Start Z is the only common position the Mach3 probe profile honours (first change height, as in Python).
+        boolean probeStartOnly = profile.requiresProbe() && withStartZ(null).isAutomatic();
+        if (!isAutomatic() && !probeStartOnly && (profile.isLaser() || profile.isPlotter() || profile.isRoland() || profile.requiresProbe()))
             throw new IllegalArgumentException("Posicoes comuns avancadas exigem perfil de fresagem sem sondagem. A sonda possui seu proprio painel de troca.");
         if (zPolicy==MachiningZPolicy.STANDARD && toolChange && toolChangeZ != null && toolChangeZ < clearance)
             throw new IllegalArgumentException("Tool change Z deve ser maior ou igual ao maior Travel Z das ferramentas.");

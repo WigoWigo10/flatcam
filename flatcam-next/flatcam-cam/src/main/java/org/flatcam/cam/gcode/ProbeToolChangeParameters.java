@@ -35,7 +35,18 @@ public record ProbeToolChangeParameters(double toolChangeZ, double probeDepth, d
 
     /** Caller has already emitted Tn. M0 confirmations guard each G92 against an unverified contact. */
     public String cycle(int tool, double diameter, String units, double travelZ) {
+        return cycle(tool, diameter, units, travelZ, null);
+    }
+
+    /**
+     * Python's Toolchange_Probe_MACH3 raises the first tool to Start Z instead of Tool change Z
+     * when Start Z is set; {@code changeZ} carries that override and is null for every other change.
+     */
+    public String cycle(int tool, double diameter, String units, double travelZ, Double changeZ) {
         validateTravelZ(travelZ);
+        if (changeZ != null && (!Double.isFinite(changeZ) || rounded(changeZ) < rounded(travelZ)))
+            throw new IllegalArgumentException("Start Z com sonda deve ser pelo menos o Travel Z da primeira ferramenta.");
+        double toolChangeZ = changeZ == null ? this.toolChangeZ : changeZ;
         GCodePreprocessor.TOOLCHANGE_PROBE_MACH3.unitsCode(units);
         StringBuilder code = new StringBuilder("M05\nG00 Z").append(GCodeGenerator.fmt(toolChangeZ))
                 .append("\nM6\nM05\nG90\n")

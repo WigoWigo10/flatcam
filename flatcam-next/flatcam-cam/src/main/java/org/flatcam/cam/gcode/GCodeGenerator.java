@@ -147,9 +147,11 @@ public final class GCodeGenerator {
         }
 
         public void validatePositions(GCodePreprocessor profile) {
-            if ((startZ != null || toolChangeX != null) && (profile.isLaser() || profile.isPlotter()
+            if (startZ != null && (profile.isLaser() || profile.isPlotter() || profile.isRoland()))
+                throw new IllegalArgumentException("Start Z exige perfil de fresagem neste port.");
+            if (toolChangeX != null && (profile.isLaser() || profile.isPlotter()
                     || profile.isRoland() || profile.requiresProbe() || probing != null))
-                throw new IllegalArgumentException("Start Z e Tool change X/Y exigem fresagem sem sondagem neste port.");
+                throw new IllegalArgumentException("Tool change X/Y exige fresagem sem sondagem; a sonda tem seu proprio X/Y.");
             if (toolChangeX != null && !pauseForToolChange && !profile.automaticToolSelection())
                 throw new IllegalArgumentException("Tool change X/Y exige Tool change ativado; use None para remover a posicao.");
         }
@@ -382,7 +384,7 @@ public final class GCodeGenerator {
                 line(gcode, "%s", preprocessor.selectTool(toolId));
                 if (options.pauseForToolChange() || preprocessor.automaticToolSelection()) {
                     line(gcode, "%s", toolChangeCode(preprocessor, options.probing(), toolId, toolDiameter, image.units(),
-                            preprocessor.requiresProbe() ? params.safeZ() : options.toolChangeZ(), params.feedRate()));
+                            preprocessor.requiresProbe() ? params.safeZ() : options.toolChangeZ(), params.feedRate(), options.startZ()));
                     if (!preprocessor.requiresProbe()) {
                         line(gcode, "G90");
                         line(gcode, "%s Z%s", preprocessor.rapid(), fmt(options.toolChangeZ()));
@@ -900,7 +902,8 @@ public final class GCodeGenerator {
                 line(gcode, "%s", preprocessor.selectTool(number));
                 if (params.pauseForToolChange() || preprocessor.automaticToolSelection()) {
                     line(gcode, "%s", toolChangeCode(preprocessor, params.probing(), number,
-                            tool.toolDiameter(), units, preprocessor.requiresProbe() ? params.safeZ() : changeZ, machining.feedRateZ()));
+                            tool.toolDiameter(), units, preprocessor.requiresProbe() ? params.safeZ() : changeZ, machining.feedRateZ(),
+                            positions.startZ()));
                 }
             } else if (changeHere) {
                 line(gcode, "%s", toolChangeCode(preprocessor, null, number,
@@ -1051,7 +1054,12 @@ public final class GCodeGenerator {
 
     private static String toolChangeCode(GCodePreprocessor profile, ProbeToolChangeParameters probe,
                                          int tool, double diameter, String units, double returnZ, double feed) {
-        return profile.requiresProbe() ? probe.cycle(tool, diameter, units, returnZ)
+        return toolChangeCode(profile, probe, tool, diameter, units, returnZ, feed, null);
+    }
+
+    private static String toolChangeCode(GCodePreprocessor profile, ProbeToolChangeParameters probe,
+                                         int tool, double diameter, String units, double returnZ, double feed, Double probeStartZ) {
+        return profile.requiresProbe() ? probe.cycle(tool, diameter, units, returnZ, probeStartZ)
                 : profile.pauseForTool(tool, diameter, units, returnZ, feed);
     }
 

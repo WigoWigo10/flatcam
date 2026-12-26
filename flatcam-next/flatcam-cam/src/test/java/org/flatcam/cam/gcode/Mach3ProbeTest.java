@@ -83,6 +83,28 @@ class Mach3ProbeTest {
     }
 
     @Test
+    void startZReplacesTheProbeChangeHeightOnlyOnTheFirstChange() {
+        assertTrue(PROBE.cycle(1, 0.8, "MM", 3, 25.0).startsWith("M05\nG00 Z25.0000\nM6\nM05\nG90\nG21\nG17\nG94\nG00 Z25.0000\n"));
+        assertThrows(IllegalArgumentException.class, () -> PROBE.cycle(1, 0.8, "MM", 3, 2.0));
+
+        var image = new ExcellonParser().parse(List.of("M48", "METRIC", "T1C0.8", "T2C1.0", "%", "T1",
+                "X1.0Y1.0", "T2", "X3.0Y3.0", "M30"));
+        var params = new DrillGCodeParameters(3, 1, 150, 9000, true);
+        var options = new GCodeGenerator.DrillJobOptions(true, 15, 3, null, null, 0, PROBE).withPositions(25.0, null, null);
+        options.validatePositions(PROFILE);
+        String drill = GCodeGenerator.generateDrillCncJob(image, Map.of(1, params, 2, params), List.of(1, 2), options, PROFILE).gcode();
+        assertTrue(drill.contains("T1\nM05\nG00 Z25.0000\nM6"), drill);
+        assertTrue(drill.contains("T2\nM05\nG00 Z15.0000\nM6"), drill);
+
+        var positions = new GeometryJobOptions(25.0, null, null, null, null, null, null);
+        positions.validate(PROFILE, 3, true);
+        String mill = geometry("MM", parameters(true, 10000, PROBE).withJobOptions(positions)).gcode();
+        assertTrue(mill.contains("T1\nM05\nG00 Z25.0000\nM6"), mill);
+        assertThrows(IllegalArgumentException.class, () -> new GeometryJobOptions(25.0, 5.0, null, null, null, null, null)
+                .validate(PROFILE, 3, true));
+    }
+
+    @Test
     void drillingKeepsSlotsDepthPassesAndReprobesInRequestedOrder() {
         var image = new ExcellonParser().parse(List.of("M48", "METRIC", "T1C0.8", "T2C1.0", "%", "T1",
                 "X1.0Y1.0", "T2", "X3.0Y3.0", "X5.0Y5.0G85X7.0Y5.0", "M30"));

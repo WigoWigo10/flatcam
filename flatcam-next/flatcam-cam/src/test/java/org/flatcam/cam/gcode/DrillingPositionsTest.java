@@ -96,8 +96,10 @@ class DrillingPositionsTest {
     }
 
     @Test void rolandAndProbeDoNotAcceptSeparatePositionsButKeepTheirExistingDefaults() {
+        assertThrows(IllegalArgumentException.class, () -> options().withPositions(20.0, null, null).validatePositions(GCodePreprocessor.ROLAND_MDX_20));
+        // Python's Toolchange_Probe_MACH3 uses Start Z as the first change height.
+        assertDoesNotThrow(() -> options().withPositions(20.0, null, null).validatePositions(GCodePreprocessor.TOOLCHANGE_PROBE_MACH3));
         for (var profile : List.of(GCodePreprocessor.ROLAND_MDX_20, GCodePreprocessor.TOOLCHANGE_PROBE_MACH3)) {
-            assertThrows(IllegalArgumentException.class, () -> options().withPositions(20.0, null, null).validatePositions(profile));
             assertThrows(IllegalArgumentException.class, () -> options().withPositions(null, 0.0, 0.0).validatePositions(profile));
             assertDoesNotThrow(() -> options().validatePositions(profile));
         }
