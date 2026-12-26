@@ -197,6 +197,8 @@ final class PaintToolPanel {
             radio.setToggleGroup(selectionGroup);
         }
         all.setSelected(true);
+        all.setId("paint-select-all"); single.setId("paint-select-single"); rectangle.setId("paint-select-rectangle");
+        polygonArea.setId("paint-select-polygon"); reference.setId("paint-select-reference");
 
         ComboBox<TreeItem<String>> referenceObject = new ComboBox<>();
         referenceObject.setId("paint-reference-object");
@@ -208,7 +210,7 @@ final class PaintToolPanel {
         referenceObject.setTooltip(tooltip(I18n.text("ui.081c258617a2")));
 
         Label selectedLabel = new Label();
-        Button choose = new Button(I18n.text("ui.6a57618c2593"));
+        Button choose = new Button(I18n.text("ui.6a57618c2593")); choose.setId("paint-choose");
         Button clear = new Button(I18n.text("ui.33a042c0fd07"));
         List<Polygon> chosen = new ArrayList<>();
         Geometry[] selectionSource = {null}, selectionReference = {null};
@@ -330,7 +332,7 @@ final class PaintToolPanel {
         contour.setSelected(ToolDefaults.flag("paint.contour"));
         ComboBox<NccOrder> order = new ComboBox<>();
         order.getItems().addAll(NccOrder.values());
-        order.setValue(ToolDefaults.choice("paint.order", NccOrder.class));
+        order.setValue(ToolDefaults.choice("paint.order", NccOrder.class)); order.setId("paint-order");
         CheckBox rest = new CheckBox("Rest machining");
         rest.setId("paint-rest");
         rest.setTooltip(tooltip(I18n.text("ui.9d7de9524372")));

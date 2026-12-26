@@ -44,9 +44,9 @@ final class ExcellonMillingToolPanel {
                       Supplier<List<LegacyToolsDatabase.MillingTool>> database,
                       Consumer<Result> onGenerate, Runnable onClose) {
         ComboBox<SourceCandidate> source = new ComboBox<>(FXCollections.observableArrayList(sources));
-        source.setValue(initial);
+        source.setValue(initial); source.setId("mill-source");
         source.setMaxWidth(Double.MAX_VALUE);
-        TableView<ToolRow> table = new TableView<>();
+        TableView<ToolRow> table = new TableView<>(); table.setId("mill-tools");
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         table.getColumns().add(column("#", row -> Integer.toString(row.id)));
@@ -70,6 +70,7 @@ final class ExcellonMillingToolPanel {
         });
 
         TextField diameter = new TextField(ToolDefaults.text("milling.tooldia", "MM".equalsIgnoreCase(initial.image().units())));
+        diameter.setId("mill-diameter");
         Label error = new Label();
         error.getStyleClass().add("form-error-label");
         error.setWrapText(true);
@@ -84,6 +85,7 @@ final class ExcellonMillingToolPanel {
         Button drills = new Button("Generate Geometry for Drills");
         drills.getStyleClass().add("primary-action");
         Button slots = new Button("Generate Geometry for Slots");
+        drills.setId("mill-generate-drills"); slots.setId("mill-generate-slots");
         for (Button button : List.of(drills, slots)) button.setMaxWidth(Double.MAX_VALUE);
         drills.setOnAction(event -> submit(source, table, diameter, Kind.DRILLS, error, transfer));
         slots.setOnAction(event -> submit(source, table, diameter, Kind.SLOTS, error, transfer));
