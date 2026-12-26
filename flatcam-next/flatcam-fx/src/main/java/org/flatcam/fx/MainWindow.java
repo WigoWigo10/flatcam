@@ -10108,6 +10108,18 @@ final class MainWindow implements TclFlatcamHost {
     }
 
     @Override
+    public org.json.JSONObject toolsDatabase(String path) throws TclException {
+        String chosen = path == null ? AppPreferences.loadToolsDatabasePath() : path;
+        if (chosen == null || chosen.isBlank())
+            throw new TclException("No Tools Database was opened yet; pass -dbpath <file>.");
+        try {
+            return ToolsDatabase.load(Path.of(chosen)).toJson();
+        } catch (IOException | RuntimeException error) {
+            throw new TclException("Cannot read the Tools Database " + chosen + ": " + error.getMessage());
+        }
+    }
+
+    @Override
     public String drillcncjob(String sourceName, String outname, TclDrillRequest request) throws TclException {
         TclSource source = tclSource(sourceName);
         if (source.kind() != Kind.EXCELLON)

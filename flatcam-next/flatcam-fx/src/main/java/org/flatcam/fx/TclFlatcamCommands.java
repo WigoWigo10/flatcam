@@ -88,6 +88,7 @@ final class TclFlatcamCommands {
             case "export_gerber", "export_grb", "egr" -> command + I18n.text("ui.3500496d65d6");
             case "export_svg" -> I18n.text("ui.bfe1ba9687de");
             case "drillcncjob" -> I18n.text("ui.59e837ded8f7");
+            case "cncjob" -> I18n.text("tcl.help.cncjob");
             default -> null;
         };
     }
@@ -738,13 +739,16 @@ final class TclFlatcamCommands {
             TclArgs args = TclArgs.parse(words);
             String name = args.positional(0);
             args.rejectUnknownOptions(java.util.Set.of("dia", "z_cut", "z_move", "feedrate",
-                    "feedrate_z", "feedrate_rapid", "outname"));
-            double dia = args.requireDouble("dia");
-            double zCut = args.requireDouble("z_cut");
-            double zMove = args.requireDouble("z_move");
-            double feedrate = args.requireDouble("feedrate");
-            double feedrateZ = args.doubleOrDefault("feedrate_z", feedrate);
-            double feedrateRapid = args.doubleOrDefault("feedrate_rapid", 0.0);
+                    "feedrate_z", "feedrate_rapid", "outname", "tooldb", "dbpath"));
+            var db = args.isPresent("tooldb") ? named(millingTools(args), args.requireOption("tooldb"),
+                    org.flatcam.app.project.LegacyToolsDatabase.MillingTool::name) : null;
+            var p = db == null ? null : db.parameters();
+            double dia = db == null ? args.requireDouble("dia") : args.doubleOrDefault("dia", db.diameter());
+            double zCut = db == null ? args.requireDouble("z_cut") : args.doubleOrDefault("z_cut", p.cutZ());
+            double zMove = db == null ? args.requireDouble("z_move") : args.doubleOrDefault("z_move", p.safeZ());
+            double feedrate = db == null ? args.requireDouble("feedrate") : args.doubleOrDefault("feedrate", p.feedRate());
+            double feedrateZ = args.doubleOrDefault("feedrate_z", db == null ? feedrate : p.feedRateZ());
+            double feedrateRapid = args.doubleOrDefault("feedrate_rapid", db == null ? 0.0 : p.rapidFeedRate());
             String outname = args.optionOrDefault("outname", name + "_cnc");
             return creationResult(outname, host.cncjob(name, outname, dia, zCut, zMove, feedrate, feedrateZ, feedrateRapid));
         });
@@ -760,9 +764,11 @@ final class TclFlatcamCommands {
             TclArgs args = TclArgs.parse(words);
             args.rejectUnknownOptions(java.util.Set.of("drilled_dias", "drillz", "dpp", "travelz", "feedrate_z",
                     "feedrate_rapid", "spindlespeed", "toolchangez", "toolchangexy", "startz", "endz", "endxy",
-                    "dwelltime", "pp", "opt_type", "diatol", "muted", "outname"));
+                    "dwelltime", "pp", "opt_type", "diatol", "muted", "outname", "tooldb", "dbpath"));
             requirePositionals(args, 1, 1);
             String name = args.positional(0);
+            var db = args.isPresent("tooldb") ? named(drillTools(args), args.requireOption("tooldb"),
+                    org.flatcam.app.project.LegacyToolsDatabase.DrillTool::name).parameters() : null;
             List<Double> diameters = new ArrayList<>();
             String drilled = args.optionOrDefault("drilled_dias", "all").trim();
             if (!drilled.equalsIgnoreCase("all")) {
@@ -779,18 +785,18 @@ final class TclFlatcamCommands {
                 double percent = number(args.requireOption("diatol"));
                 tolerance = Math.max(0.0, Math.min(100.0, percent)) / 100.0;
             }
-            double drillZ = number(args.requireOption("drillz"));
+            double drillZ = db != null && !args.isPresent("drillz") ? db.cutZ() : number(args.requireOption("drillz"));
             boolean machinist=MachiningZInput.currentPolicy()==org.flatcam.cam.gcode.MachiningZPolicy.MACHINIST;
             if(!machinist && drillZ==0) throw new TclException("drillz cannot be zero in standard mode.");
             // Preserve the signed request; the real host applies its captured Z policy and reports conversions.
-            double travelZ = number(args.requireOption("travelz"));
+            double travelZ = db != null && !args.isPresent("travelz") ? db.safeZ() : number(args.requireOption("travelz"));
             if(!machinist && travelZ==0) throw new TclException("travelz cannot be zero in standard mode.");
-            double feedZ = positive(args, "feedrate_z");
-            boolean multiDepth = args.isPresent("dpp");
-            double dpp = multiDepth ? positive(args, "dpp") : 0;
+            double feedZ = db != null && !args.isPresent("feedrate_z") ? db.feedRate() : positive(args, "feedrate_z");
+            boolean multiDepth = args.isPresent("dpp") || db != null && db.multiDepth();
+            double dpp = !multiDepth ? 0 : args.isPresent("dpp") ? positive(args, "dpp") : db.depthPerPass();
             double rapid = args.isPresent("feedrate_rapid") ? number(args.requireOption("feedrate_rapid")) : 0;
             if (rapid < 0) throw new TclException("feedrate_rapid cannot be negative.");
-            int spindle = args.intOrDefault("spindlespeed", 0);
+            int spindle = args.intOrDefault("spindlespeed", db == null ? 0 : db.spindleSpeedRpm());
             if (spindle < 0) throw new TclException("spindlespeed cannot be negative.");
             boolean toolChange = args.isPresent("toolchangez");
             double toolChangeZ = toolChange ? number(args.requireOption("toolchangez")) : travelZ;
@@ -800,8 +806,8 @@ final class TclFlatcamCommands {
             if(!machinist && startZ!=null && startZ<0) throw new TclException("startz cannot be negative in standard mode.");
             double endZ = args.isPresent("endz") ? number(args.requireOption("endz")) : travelZ;
             double[] endXY = args.isPresent("endxy") ? point(args.requireOption("endxy")) : null;
-            boolean dwell = args.isPresent("dwelltime");
-            double dwellSeconds = dwell ? number(args.requireOption("dwelltime")) : 0;
+            boolean dwell = args.isPresent("dwelltime") || db != null && db.dwell();
+            double dwellSeconds = !dwell ? 0 : args.isPresent("dwelltime") ? number(args.requireOption("dwelltime")) : db.dwellSeconds();
             if (dwellSeconds < 0) throw new TclException("dwelltime cannot be negative.");
             String optType = args.optionOrDefault("opt_type", "B").trim().toUpperCase(java.util.Locale.ROOT);
             if (!List.of("B", "M", "T").contains(optType))
@@ -814,6 +820,25 @@ final class TclFlatcamCommands {
                     dwellSeconds, pp, true);
             return creationResult(outname, host.drillcncjob(name, outname, request));
         });
+    }
+
+    // FX extension: -tooldb <name> fills the options left out from a Tools Database entry; -dbpath picks the file.
+    // Values are used as stored: like the UI, the database is not converted to the object's units.
+    private List<org.flatcam.app.project.LegacyToolsDatabase.MillingTool> millingTools(TclArgs args) throws TclException {
+        try { return org.flatcam.app.project.LegacyToolsDatabase.millingTools(host.toolsDatabase(args.optionOrDefault("dbpath", null))); }
+        catch (IOException error) { throw new TclException("Invalid Tools Database: " + error.getMessage()); }
+    }
+
+    private List<org.flatcam.app.project.LegacyToolsDatabase.DrillTool> drillTools(TclArgs args) throws TclException {
+        try { return org.flatcam.app.project.LegacyToolsDatabase.drillTools(host.toolsDatabase(args.optionOrDefault("dbpath", null))); }
+        catch (IOException error) { throw new TclException("Invalid Tools Database: " + error.getMessage()); }
+    }
+
+    static <T> T named(List<T> tools, String wanted, java.util.function.Function<T, String> name) throws TclException {
+        List<T> matches = tools.stream().filter(tool -> name.apply(tool).equals(wanted)).toList();
+        if (matches.isEmpty()) throw new TclException("No Tools Database entry of this kind is named: " + wanted);
+        if (matches.size() > 1) throw new TclException("More than one Tools Database entry is named: " + wanted);
+        return matches.getFirst();
     }
 
     private static double positive(TclArgs args, String option) throws TclException {

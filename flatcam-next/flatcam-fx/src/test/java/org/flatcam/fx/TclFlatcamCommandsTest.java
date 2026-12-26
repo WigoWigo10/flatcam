@@ -238,6 +238,15 @@ class TclFlatcamCommandsTest {
         }
 
         final List<TclDrillRequest> drillCalls = new ArrayList<>();
+        org.json.JSONObject database;
+        String databasePath = "unset";
+
+        @Override
+        public org.json.JSONObject toolsDatabase(String path) throws TclException {
+            databasePath = path;
+            if (database == null) throw new TclException("No Tools Database was opened yet; pass -dbpath <file>.");
+            return database;
+        }
 
         @Override
         public String drillcncjob(String sourceName, String outname, TclDrillRequest request) throws TclException {
@@ -572,6 +581,63 @@ class TclFlatcamCommandsTest {
         assertEquals("geo_cnc", call.outname());
         assertEquals(120.0, call.feedrateZ(), 1e-9);
         assertEquals(0.0, call.feedrateRapid(), 1e-9);
+    }
+
+    private static org.json.JSONObject toolDatabase() {
+        return new org.json.JSONObject("""
+                {"1":{"name":"V30","tooldia":0.2,"data":{"tool_target":1,"cutz":-0.1,"travelz":3,
+                "feedrate":150,"feedrate_z":40,"feedrate_rapid":900}},
+                "2":{"name":"Drill 0.8","tooldia":0.8,"data":{"tool_target":2,"tools_drill_cutz":-1.8,
+                "tools_drill_travelz":4,"tools_drill_feedrate_z":70,"tools_drill_spindlespeed":12000,
+                "tools_drill_multidepth":true,"tools_drill_depthperpass":0.6,"tools_drill_dwell":true,
+                "tools_drill_dwelltime":0.5}},
+                "3":{"name":"Twin","tooldia":0.5,"data":{"tool_target":1}},
+                "4":{"name":"Twin","tooldia":0.6,"data":{"tool_target":1}}}
+                """);
+    }
+
+    @Test
+    void cncjobFillsLeftOutOptionsFromANamedToolsDatabaseEntry() throws TclException {
+        FakeHost host = new FakeHost();
+        host.database = toolDatabase();
+        TclInterpreter interpreter = withCommands(host);
+        host.order.add("geo");
+        interpreter.eval("cncjob geo -tooldb V30 -feedrate 99");
+        var call = host.cncjobCalls.get(0);
+        assertEquals(0.2, call.dia(), 1e-9);
+        assertEquals(-0.1, call.zCut(), 1e-9);
+        assertEquals(3.0, call.zMove(), 1e-9);
+        assertEquals(99.0, call.feedrate(), 1e-9);
+        assertEquals(40.0, call.feedrateZ(), 1e-9);
+        assertEquals(900.0, call.feedrateRapid(), 1e-9);
+        assertNull(host.databasePath);
+        interpreter.eval("cncjob geo -tooldb V30 -dbpath tools.FlatDB -outname second");
+        assertEquals("tools.FlatDB", host.databasePath);
+        // Drill entries are not milling tools, duplicates are ambiguous and a missing name is an error.
+        assertThrows(TclException.class, () -> interpreter.eval("cncjob geo -tooldb {Drill 0.8}"));
+        assertThrows(TclException.class, () -> interpreter.eval("cncjob geo -tooldb Twin"));
+        assertThrows(TclException.class, () -> interpreter.eval("cncjob geo -tooldb Missing"));
+        host.database = null;
+        assertThrows(TclException.class, () -> interpreter.eval("cncjob geo -tooldb V30"));
+    }
+
+    @Test
+    void drillcncjobFillsLeftOutOptionsFromANamedDrillEntry() throws TclException {
+        FakeHost host = new FakeHost();
+        host.database = toolDatabase();
+        TclInterpreter interpreter = withCommands(host);
+        host.order.add("drills");
+        interpreter.eval("drillcncjob drills -tooldb {Drill 0.8} -travelz 5");
+        var request = host.drillCalls.get(0);
+        assertEquals(1.8, request.drillDepth(), 1e-9);
+        assertEquals(5.0, request.travelZ(), 1e-9);
+        assertEquals(70.0, request.feedRateZ(), 1e-9);
+        assertEquals(12000, request.spindleSpeed());
+        assertTrue(request.multiDepth());
+        assertEquals(0.6, request.depthPerPass(), 1e-9);
+        assertTrue(request.dwell());
+        assertEquals(0.5, request.dwellSeconds(), 1e-9);
+        assertThrows(TclException.class, () -> interpreter.eval("drillcncjob drills -tooldb V30"));
     }
 
     @Test

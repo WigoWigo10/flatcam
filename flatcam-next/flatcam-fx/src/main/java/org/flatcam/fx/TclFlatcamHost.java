@@ -139,6 +139,14 @@ interface TclFlatcamHost {
     String drillcncjob(String sourceName, String outname, TclDrillRequest request) throws TclException;
 
     /**
+     * FX extension for {@code -tooldb}: the Tools Database JSON read from {@code path}, or from the
+     * database last opened in the UI when {@code path} is null. Never opens a dialog.
+     */
+    default org.json.JSONObject toolsDatabase(String path) throws TclException {
+        throw new TclException("The Tools Database is not available in this Terminal.");
+    }
+
+    /**
      * Python's add_circle/add_rectangle/add_polygon/add_polyline: appends {@code shape} to an existing
      * Geometry, both to its solid geometry and to its first tool (camlib's tool 1). Returns nothing.
      */
