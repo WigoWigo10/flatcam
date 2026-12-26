@@ -78,7 +78,9 @@ final class SolderPasteToolPanel {
         if (gerber.getValue() == null) {
             gerber.getSelectionModel().selectFirst();
         }
+        gerber.setId("solder-paste-gerber");
         ComboBox<TreeItem<String>> geometry = combo(host.pasteGeometries());
+        geometry.setId("solder-paste-geometry");
         geometry.getSelectionModel().selectLast();
 
         TextField zStart = field(num(d.zStart()));
@@ -95,6 +97,9 @@ final class SolderPasteToolPanel {
         TextField speedReverse = field(num(d.speedReverse()));
         TextField dwellReverse = field(num(d.dwellReverse()));
 
+        zStart.setId("solder-paste-z-start"); zDispense.setId("solder-paste-z-dispense"); zStop.setId("solder-paste-z-stop");
+        zTravel.setId("solder-paste-z-travel"); feedXY.setId("solder-paste-feed-xy"); speedForward.setId("solder-paste-speed-forward");
+        speedReverse.setId("solder-paste-speed-reverse");
         GridPane form = new GridPane();
         form.setHgap(6);
         form.setVgap(6);
@@ -158,7 +163,7 @@ final class SolderPasteToolPanel {
             geometry.getSelectionModel().selectLast();
         });
 
-        Button createJob = new Button(I18n.text("ui.8995d7ccef17"));
+        Button createJob = new Button(I18n.text("ui.8995d7ccef17")); createJob.setId("solder-paste-create-job");
         ToolDescriptions.apply(createJob, createJob.getText(), I18n.text("paste.nozzles.job.help"));
         createJob.setMaxWidth(Double.MAX_VALUE);
         createJob.setOnAction(event -> {

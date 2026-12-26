@@ -83,6 +83,8 @@ final class RulesCheckToolPanel {
         ComboBox<TreeItem<String>> drills1 = chooser(host.excellons());
         ComboBox<TreeItem<String>> drills2 = chooser(host.excellons());
 
+        String[] ids = {"rules-copper-top", "rules-copper-bottom", "rules-silk-top", "rules-silk-bottom", "rules-mask-top",
+                "rules-mask-bottom", "rules-outline", "rules-drills-1", "rules-drills-2"};
         GridPane objects = new GridPane();
         objects.setHgap(6);
         objects.setVgap(4);
@@ -92,6 +94,7 @@ final class RulesCheckToolPanel {
                 maskBottom, outline, drills1, drills2);
         for (int i = 0; i < labels.length; i++) {
             objects.add(new Label(labels[i] + ":"), 0, i);
+            boxes.get(i).setId(ids[i]);
             objects.add(boxes.get(i), 1, i);
             javafx.scene.layout.GridPane.setHgrow(boxes.get(i), javafx.scene.layout.Priority.ALWAYS);
         }
@@ -100,6 +103,7 @@ final class RulesCheckToolPanel {
         Map<Rule, CheckBox> switches = new EnumMap<>(Rule.class);
         Map<Rule, TextField> values = new EnumMap<>(Rule.class);
         GridPane rules = new GridPane();
+        rules.setId("rules-list");
         rules.setHgap(6);
         rules.setVgap(4);
         int row = 0;
@@ -110,15 +114,17 @@ final class RulesCheckToolPanel {
             TextField value = new TextField(ToolDefaults.text(key, "MM".equals(units)));
             value.setPrefColumnCount(5);
             value.disableProperty().bind(enabled.selectedProperty().not());
+            enabled.setId("rules-" + rule.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
+            value.setId(enabled.getId() + "-value");
             switches.put(rule, enabled);
             values.put(rule, value);
             rules.add(enabled, 0, row);
             rules.add(value, 1, row++);
         }
 
-        ListView<String> report = new ListView<>();
+        ListView<String> report = new ListView<>(); report.setId("rules-report");
         report.setPrefHeight(120);
-        ListView<String> points = new ListView<>();
+        ListView<String> points = new ListView<>(); points.setId("rules-points");
         points.setPrefHeight(110);
         Label status = new Label();
         status.setWrapText(true);
@@ -151,7 +157,7 @@ final class RulesCheckToolPanel {
             }
         });
 
-        Button run = new Button(I18n.text("ui.867be1ab29ed"));
+        Button run = new Button(I18n.text("ui.867be1ab29ed")); run.setId("rules-run");
         run.setMaxWidth(Double.MAX_VALUE);
         run.setOnAction(event -> {
             errorLabel.setText("");

@@ -111,7 +111,9 @@ final class CalibrationToolPanel {
         fromObject.setToggleGroup(source);
         free.setToggleGroup(source);
         fromObject.setSelected(true);
+        fromObject.setId("calib-from-object"); free.setId("calib-free-click");
         ComboBox<TreeItem<String>> sourceObject = chooser(host.gerbersAndDrills());
+        sourceObject.setId("calib-source");
         sourceObject.disableProperty().bind(fromObject.selectedProperty().not());
         ToolDescriptions.apply(sourceObject,I18n.text("ui.96ffcba04696"), I18n.text("ui.b9c1409f4616"));
 
@@ -119,6 +121,7 @@ final class CalibrationToolPanel {
         TextField[][] targets = new TextField[4][2];
         TextField[][] found = new TextField[4][2];
         GridPane table = new GridPane();
+        table.setId("calib-points");
         table.setHgap(6);
         table.setVgap(4);
         table.add(new Label(I18n.text("ui.d6a379129f1f")), 0, 0);
@@ -153,8 +156,8 @@ final class CalibrationToolPanel {
             host.showPoints(points, count[0]);
         };
 
-        Button start = new Button(I18n.text("ui.e3954f843d1b"));
-        Button cancel = new Button(I18n.text("ui.bb9dbb406dcb"));
+        Button start = new Button(I18n.text("ui.e3954f843d1b")); start.setId("calib-start");
+        Button cancel = new Button(I18n.text("ui.bb9dbb406dcb")); cancel.setId("calib-cancel");
         ToolDescriptions.apply(cancel,I18n.text("ui.5ac742ae60a6"), I18n.text("ui.ca87e2e1aee2"));
         String[] prompts = {I18n.text("ui.4bf02ce2bf44"),
                 I18n.text("ui.adc75349570d"),
@@ -213,15 +216,18 @@ final class CalibrationToolPanel {
         TextField travelZ = field(ToolDefaults.text("calibration.travelz"), true);
         TextField verificationZ = field(ToolDefaults.text("calibration.verificationz"), true);
         CheckBox zeroZ = new CheckBox(I18n.text("ui.5df44c962ab4"));
+        travelZ.setId("calib-travel-z"); verificationZ.setId("calib-verification-z"); zeroZ.setId("calib-zero-z");
         TextField toolChangeZ = field(ToolDefaults.text("calibration.toolchangez"), true);
         TextField toolChangeXY = field("", true);
         toolChangeXY.setPromptText("x, y");
+        toolChangeZ.setId("calib-toolchange-z"); toolChangeXY.setId("calib-toolchange-xy");
         ToggleGroup second = new ToggleGroup();
         RadioButton topLeft = new RadioButton(I18n.text("ui.f3fa393016ae"));
         RadioButton bottomRight = new RadioButton(I18n.text("ui.67e7480bdc76"));
         topLeft.setToggleGroup(second);
         bottomRight.setToggleGroup(second);
         topLeft.setSelected(true);
+        topLeft.setId("calib-second-top-left"); bottomRight.setId("calib-second-bottom-right");
         GridPane zs = new GridPane();
         zs.setHgap(6);
         zs.setVgap(4);
@@ -233,7 +239,7 @@ final class CalibrationToolPanel {
         zs.add(toolChangeZ, 1, 2);
         zs.add(new Label(I18n.text("ui.96266efb6e33")), 0, 3);
         zs.add(toolChangeXY, 1, 3);
-        Button gcode = new Button(I18n.text("ui.b2983dcb84cc"));
+        Button gcode = new Button(I18n.text("ui.b2983dcb84cc")); gcode.setId("calib-gcode");
         gcode.setMaxWidth(Double.MAX_VALUE);
         gcode.setOnAction(event -> {
             errorLabel.setText("");
@@ -272,7 +278,8 @@ final class CalibrationToolPanel {
         TextField scaleY = field("1.0", true);
         TextField skewX = field("0.0", true);
         TextField skewY = field("0.0", true);
-        Button calculate = new Button(I18n.text("ui.847b148daf36"));
+        scaleX.setId("calib-scale-x"); scaleY.setId("calib-scale-y"); skewX.setId("calib-skew-x"); skewY.setId("calib-skew-y");
+        Button calculate = new Button(I18n.text("ui.847b148daf36")); calculate.setId("calib-calculate");
         calculate.setMaxWidth(Double.MAX_VALUE);
         calculate.setOnAction(event -> {
             errorLabel.setText("");
@@ -291,7 +298,7 @@ final class CalibrationToolPanel {
                 errorLabel.setText(invalid.getMessage());
             }
         });
-        Button applyScale = new Button(I18n.text("ui.88ead816dee3"));
+        Button applyScale = new Button(I18n.text("ui.88ead816dee3")); applyScale.setId("calib-apply-scale");
         applyScale.setOnAction(event -> {
             errorLabel.setText("");
             try {
@@ -305,7 +312,7 @@ final class CalibrationToolPanel {
                 errorLabel.setText(invalid.getMessage());
             }
         });
-        Button applySkew = new Button(I18n.text("ui.be267371692e"));
+        Button applySkew = new Button(I18n.text("ui.be267371692e")); applySkew.setId("calib-apply-skew");
         applySkew.setOnAction(event -> {
             errorLabel.setText("");
             try {
@@ -335,8 +342,8 @@ final class CalibrationToolPanel {
         factorsBox.setPadding(new Insets(6));
 
         // --- step 5: calibrate an object ---
-        ComboBox<TreeItem<String>> target = chooser(host.allObjects());
-        Button calibrate = new Button(I18n.text("ui.df9153b7f2cc"));
+        ComboBox<TreeItem<String>> target = chooser(host.allObjects()); target.setId("calib-target");
+        Button calibrate = new Button(I18n.text("ui.df9153b7f2cc")); calibrate.setId("calib-calibrate");
         calibrate.setMaxWidth(Double.MAX_VALUE);
         calibrate.setOnAction(event -> {
             errorLabel.setText("");
