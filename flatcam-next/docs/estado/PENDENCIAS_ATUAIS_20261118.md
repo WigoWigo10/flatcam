@@ -60,7 +60,7 @@ Este mapa reúne **42 pacotes de trabalho**, não 42 bugs nem 42 funcionalidades
 | ID · prioridade · tipo | Trabalho e critério de conclusão | Execução / referência |
 |---|---|---|
 | CAM-01 · P1 · Validar | **Cobertura real dos caminhos por fresa**. Conclui quando: Ampliar corpus e comparar pegada, resíduos brutos/tolerados, pontes, rasgos e limites físicos do desenho. | Misto. [CLEARING_COVERAGE_VALIDATION.md](../cam/CLEARING_COVERAGE_VALIDATION.md) |
-| CAM-02 · P2 · Parcial | **Perfil TT e parâmetros CNC da DB no Paint**. Conclui quando: Transportar os dados associados a cada fresa até Geometry/CNC e salvar/reabrir, sem substituir tudo por C1. | Autônomo. [TOOLS_DATABASE_TRANSFER.md](../cnc/TOOLS_DATABASE_TRANSFER.md) |
+| CAM-02 · P2 · Concluído em 2026-12-25 | **Perfil TT e parâmetros CNC da DB no Paint**. TT e campos CNC de cada fresa importada chegam à Geometry/CNC e sobrevivem a salvar/reabrir; linhas manuais seguem C1. Falta só a conferência visual e o teste a seco. | Autônomo. [TOOLS_DATABASE_TRANSFER.md](../cnc/TOOLS_DATABASE_TRANSFER.md) |
 | CAM-03 · P2 · Parcial | **Opções avançadas da Tools Database**. Conclui quando: Inventariar/consumir campos restantes, incluindo sondagem/exclusões e uso explícito no Terminal, com unidades confirmadas. | Autônomo. [CNC_DATABASE_COMMON.md](../cnc/CNC_DATABASE_COMMON.md) |
 | CAM-04 · P2 · Parcial | **Parâmetros restantes dos preprocessadores**. Conclui quando: Conferir Start Z separado na sondagem, compensações de mesa, opções individuais e metadados nativos; manter diferenças deliberadas explícitas. | Autônomo. [PREPROCESSADORES.md](../cnc/PREPROCESSADORES.md) |
 | CAM-05 · P2 · Parcial | **Alvos de cobertura após transformar/panelizar Geometry**. Conclui quando: Transportar ou recalcular alvos quando semanticamente válido, preservando invalidação de informações obsoletas. | Autônomo. [CNC_COVERAGE.md](../cnc/CNC_COVERAGE.md) |
@@ -141,7 +141,7 @@ Este mapa reúne **42 pacotes de trabalho**, não 42 bugs nem 42 funcionalidades
 - Em 2026-12-25 entraram `paint`, `panelize`, `milldrills`, `millslots`, `open_gcode`, `open_svg`, `open_dxf` e as quatro primitivas `add_*`, com flags e resultados testados ([TERMINAL_TCL.md](../interface/TERMINAL_TCL.md)). Agora são **41 de 66 famílias** com correspondência. Faltam sobretudo consultas e alterações do sistema, `subtract`, `geo_cutout`, `follow`, `new_excellon`/`new_gerber` e `export_dxf`.
 - `ToolDefaults`: **219 definições em 35 grupos**. Não é o total de todos os controles/preferences nem permite calcular paridade contra a quantidade de chaves Python.
 - O guia tem **13 tópicos** no catálogo atual. Não representa documentação completa das 24 ferramentas; vários tópicos já cobrem mais de uma etapa.
-- Inspeção de fonte confirma que Paint publica as ferramentas com `ToolProfile.C1`; faltam transporte do TT/CNC da DB e respectiva validação.
+- Paint agora publica o TT e os campos CNC de cada fresa vinda da Tools Database (CAM-02); só as linhas manuais saem C1.
 - O limite de **10 MB** encontrado é da Tools Database. Não é um limite global de importação de placas.
 
 ## Limites e documentação histórica

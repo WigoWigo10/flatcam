@@ -21,10 +21,15 @@ inequívoca; confirme MM/IN. Não há conversão automática.
 
 Thin ainda produz uma Geometry separada, diferente da ferramenta especial no
 objeto Python. Gere/revise ambos os CNC Jobs. M-Bites gera Excellon, cuja furação
-é configurada separadamente. Paint não transfere o perfil TT ou parâmetros CNC;
-V e Laser Lines ainda são recusados nesse fluxo. Opções avançadas não listadas,
+é configurada separadamente. Paint leva, por fresa importada, o perfil TT e os
+campos CNC da entrada (Cut Z, Travel Z, avanços, preprocessador e padrões comuns
+do Job) até a Geometry e o formulário CNC, também depois de salvar e reabrir o
+projeto. As linhas adicionadas à mão continuam C1, com os padrões do painel. Se o
+diâmetro da linha for editado depois da importação, os dados acompanham a linha.
+V e Laser Lines ainda são recusados nesse fluxo. O comando Tcl `paint` não lê a
+base e publica C1, como o Python. Opções avançadas não listadas,
 como áreas de exclusão CNC e posições de troca da base, não são transferidas.
 
-Testes: MillingDatabaseTest, PaintGeneratorTest, DatabaseTransferTest e
-PaintDatabaseTransferTest. Os controles são exercitados sem janela visível;
+Testes: MillingDatabaseTest, PaintGeneratorTest, DatabaseTransferTest,
+PaintDatabaseTransferTest e MainPaintMachiningTest (MM e IN, salvar e reabrir). Os controles são exercitados sem janela visível;
 conferência visual e teste a seco continuam necessários.
