@@ -134,3 +134,14 @@ RPM, ASF e DPI.
   chave antiga como alias, ou a ajuda desse campo some.
 - Os testes que comparam textos precisam ser atualizados junto.
 - `TEXTOS_INTERFACE.md` passa a citar este glossário como regra.
+
+## Rodada dos painéis secundários (26/12/2026)
+
+Milling, Calculadoras, Copper Thieving, Fiducials, Optimal, Paint e as
+mensagens "Cancelado." de Calibração, Fiducials, Align e QR Code passaram a
+usar `UiTerms.t`. Termos novos: Calculators, Units Calculator, V-Shape Tool
+Calculator, Calculate, ElectroPlating Calculator, Dimensions, Board
+Length/Width, Current Density (ASF), Copper Growth (µm), Current (A), Time
+(min), Generate Geometry for Drills/Slots, Cancelled., Box, Side, Include,
+Robber bar, Manual, Circular, Pairs. A ajuda de "Pairs" e "Side" ganhou o
+alias em inglês em `PanelHelpCatalog`.

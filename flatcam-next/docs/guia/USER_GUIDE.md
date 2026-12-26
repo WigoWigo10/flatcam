@@ -177,7 +177,7 @@ controle mudar de id, o teste falha.
 | 2–4 | Diâmetros, Atualizar lista, Tabela de ferramentas | Uma linha por fresa |
 | 5–7 | Sobreposição, Margem, Método | Parâmetros da fresa selecionada |
 | 8–10 | Conectar caminhos, Contorno, Aplicar a todas | Acabamento e cópia dos valores |
-| 11–12 | Ordem, Rest machining | Sequência das fresas e usinagem do restante |
+| 11–12 | Ordem, Usinagem do restante | Sequência das fresas e usinagem do restante |
 | 13 | Escolher da base | Traz a fresa da Tools Database, com perfil TT e parâmetros CNC |
 | 14–18 | Todos, Um polígono, Selecionar, Objeto de referência e sua lista | O que pintar |
 | 19 | Prévia dos trajetos | Mostra o percurso sem criar objeto |
@@ -271,8 +271,8 @@ controle mudar de id, o teste falha.
 | Nº | Controle | Para que serve |
 | --- | --- | --- |
 | 1–2 | MM, INCH | Conversão de unidades |
-| 3–7 | Diâmetro da ponta, Tip Angle, Profundidade, Calculate, Diâmetro da ferramenta | Largura de corte da fresa em V |
-| 8–14 | Comprimento, Largura, Densidade, Crescimento, Calculate, Corrente, Tempo | Galvanoplastia |
+| 3–7 | Diâmetro da ponta, Ângulo da ponta, Profundidade, Calcular, Diâmetro da ferramenta | Largura de corte da fresa em V |
+| 8–14 | Comprimento, Largura, Densidade, Crescimento, Calcular, Corrente, Tempo | Galvanoplastia |
 
 ### Geometry → CNC Job: onde fica cada controle
 
