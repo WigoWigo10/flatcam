@@ -146,7 +146,7 @@ final class QrCodeToolPanel {
                 TreeItem<String> target = gerber.getValue();
                 host.pickPoint(point -> {
                     if (point == null) {
-                        status.setText("Cancelado.");
+                        status.setText(UiTerms.t("Cancelled."));
                         return;
                     }
                     String error = host.place(target, chosen, point);

@@ -61,7 +61,7 @@ final class PanelHelpCatalog {
             };
             case "Optimal Tool" -> switch (name) {
                 case "distancia minima" -> I18n.text("ui.139e5efdcb70") + UNIT;
-                case "pares" -> I18n.text("ui.6a2ee883ad61");
+                case "pares", "pairs" -> I18n.text("ui.6a2ee883ad61");
                 case "encontrar a menor distancia" -> I18n.text("ui.43fa6b711abc");
                 case "outras distancias (entre parenteses, quantos pares)", "locais da distancia escolhida", "locais da menor distancia (clique para ir ate la)" -> I18n.text("ui.e8dfacc44d4e");
                 default -> null;
@@ -208,7 +208,7 @@ final class PanelHelpCatalog {
     private static String thieving(String n) { return switch (n) {
         case "distancia" -> I18n.text("ui.691dade54090") + UNIT;
         case "margem" -> I18n.text("ui.06b60f328958") + UNIT;
-        case "diametro", "lado", "espessura" -> I18n.text("ui.cf6cbcd75de7") + UNIT;
+        case "diametro", "lado", "side", "espessura" -> I18n.text("ui.cf6cbcd75de7") + UNIT;
         case "espaco" -> I18n.text("ui.42200adb3259") + UNIT;
         case "preencher dentro de", "o proprio objeto", "areas desenhadas", "objeto de referencia" -> I18n.text("ui.f5da4c67a6e8");
         case "caixa", "retangular", "minima (casco convexo)" -> I18n.text("ui.662650fa59d9");

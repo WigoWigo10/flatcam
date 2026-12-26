@@ -98,7 +98,7 @@ final class AlignObjectsToolPanel {
             Consumer<Coordinate>[] next = new Consumer[1];
             next[0] = click -> {
                 if (click == null) {
-                    status.setText("Cancelado.");
+                    status.setText(UiTerms.t("Cancelled."));
                     return;
                 }
                 // The 1st and 3rd clicks are on the object being aligned, the 2nd and 4th on the reference.

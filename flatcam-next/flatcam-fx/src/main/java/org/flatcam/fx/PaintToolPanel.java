@@ -333,7 +333,7 @@ final class PaintToolPanel {
         ComboBox<NccOrder> order = new ComboBox<>();
         order.getItems().addAll(NccOrder.values());
         order.setValue(ToolDefaults.choice("paint.order", NccOrder.class)); order.setId("paint-order");
-        CheckBox rest = new CheckBox("Rest machining");
+        CheckBox rest = new CheckBox(UiTerms.t("Rest Machining"));
         rest.setId("paint-rest");
         rest.setTooltip(tooltip(I18n.text("ui.9d7de9524372")));
         order.disableProperty().bind(rest.selectedProperty());
@@ -537,7 +537,7 @@ final class PaintToolPanel {
                 new Label(I18n.text("ui.87aaa7e961d0")), new HBox(6,diameters,updateTools), toolTable, selectedOnly,
                 removeTool, database, transferNote, parameterTitle,
                 new HBox(6, new Label(I18n.text("ui.ea6b271e4830")), overlap, new Label(I18n.text("ui.16bab5b0d1de")), margin),
-                new HBox(6, new Label("Metodo:"), method),
+                new HBox(6, new Label(UiTerms.t("Method:")), method),
                 angle,
                 new HBox(10, connect, contour), applyAll,
                 new HBox(6, new Label(I18n.text("ui.3b41aae0bd17")), order), rest,

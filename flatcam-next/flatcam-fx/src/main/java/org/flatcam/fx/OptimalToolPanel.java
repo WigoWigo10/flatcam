@@ -170,7 +170,7 @@ final class OptimalToolPanel {
                 new Label(I18n.text("ui.33c391c7e62c")), gerber,
                 new HBox(6, new Label(I18n.text("ui.3fe4caf63c17")), precision),
                 find, status,
-                new HBox(8, new Label(I18n.text("ui.70839e870034")), minimum, new Label("Pares:"), frequency),
+                new HBox(8, new Label(I18n.text("ui.70839e870034")), minimum, new Label(UiTerms.t("Pairs:")), frequency),
                 new Label(I18n.text("ui.9cd35fda1f1e")), minimumLocations,
                 new Label(I18n.text("ui.0c83704f1a69")), otherDistances,
                 new Label(I18n.text("ui.eff4b04773d3")), otherLocations,

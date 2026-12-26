@@ -148,7 +148,7 @@ final class CopperThievingToolPanel {
         RadioButton rectangular = radio(I18n.text("ui.0d36407066ce"), boxType, BoxType.RECTANGULAR);
         RadioButton minimal = radio(I18n.text("ui.5fd3a7dfaa8f"), boxType, BoxType.MINIMAL);
         rectangular.setSelected(true);
-        HBox boxTypes = new HBox(8, new Label("Caixa:"), rectangular, minimal);
+        HBox boxTypes = new HBox(8, new Label(UiTerms.t("Box:")), rectangular, minimal);
         boxTypes.visibleProperty().bind(itself.selectedProperty());
         boxTypes.managedProperty().bind(boxTypes.visibleProperty());
 
@@ -197,7 +197,7 @@ final class CopperThievingToolPanel {
         TextField lineSize = number(ToolDefaults.text("thieving.linesize"));
         TextField lineSpacing = number(ToolDefaults.text("thieving.linespacing"));
         GridPane dotGrid = pairs(I18n.text("ui.56d3a428a0c7"), dotDiameter, I18n.text("ui.7c8bd4e9a824"), dotSpacing);
-        GridPane squareGrid = pairs("Lado:", squareSize, I18n.text("ui.7c8bd4e9a824"), squareSpacing);
+        GridPane squareGrid = pairs(UiTerms.t("Side:"), squareSize, I18n.text("ui.7c8bd4e9a824"), squareSpacing);
         GridPane lineGrid = pairs(I18n.text("ui.34dd1326833d"), lineSize, I18n.text("ui.7c8bd4e9a824"), lineSpacing);
         show(dotGrid, dots);
         show(squareGrid, squares);
@@ -278,7 +278,7 @@ final class CopperThievingToolPanel {
         ToggleGroup plating = new ToggleGroup();
         RadioButton both = radio(I18n.text("ui.727f1e023503"), plating, Plating.BOTH);
         RadioButton onlyThieving = radio("Thieving", plating, Plating.THIEVING);
-        RadioButton onlyRobber = radio("Robber bar", plating, Plating.ROBBER);
+        RadioButton onlyRobber = radio(UiTerms.t("Robber bar"), plating, Plating.ROBBER);
         RadioButton nothing = radio(I18n.text("ui.496a53a0f11e"), plating, Plating.NONE);
         both.setSelected(true); both.setId("thief-mask-both");
         TextField platedArea = new TextField("0.0");
@@ -305,7 +305,7 @@ final class CopperThievingToolPanel {
             }
         });
         VBox maskBox = new VBox(6, new Label(I18n.text("ui.b139f4e81852")), maskObject,
-                pairs(I18n.text("ui.5c80e603ab8f"), maskClearance, "", new Label()), new Label("Incluir:"),
+                pairs(I18n.text("ui.5c80e603ab8f"), maskClearance, "", new Label()), new Label(UiTerms.t("Include:")),
                 new HBox(8, both, onlyThieving, onlyRobber, nothing),
                 new HBox(8, new Label(I18n.text("ui.3e8e8b66dc72")), platedArea), mask);
         maskBox.setPadding(new Insets(6));

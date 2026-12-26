@@ -29,7 +29,7 @@ final class CalculatorsPanel {
         VBox box = new VBox(14);
         box.setPadding(new Insets(12));
 
-        Label title = new Label("Calculators");
+        Label title = new Label(UiTerms.t("Calculators"));
         title.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
         box.getChildren().addAll(title, buildUnitsSection(), buildVShapeSection(), buildElectroplatingSection());
         return box;
@@ -68,7 +68,7 @@ final class CalculatorsPanel {
         grid.addRow(0, new Label("MM"), new Label("INCH"));
         grid.addRow(1, mmField, inchField);
 
-        return new VBox(6, sectionTitle("Units Calculator"), grid);
+        return new VBox(6, sectionTitle(UiTerms.t("Units Calculator")), grid);
     }
 
     // --- V-Shape Tool Calculator: appTools/ToolCalculators.py's on_calculate_tool_dia() ---
@@ -92,20 +92,20 @@ final class CalculatorsPanel {
         grid.setHgap(8);
         grid.setVgap(6);
         grid.addRow(0, new Label(I18n.text("ui.65f30943b58c")), tipDiaField);
-        grid.addRow(1, new Label("Tip Angle:"), tipAngleField);
+        grid.addRow(1, new Label(UiTerms.t("Tip Angle:")), tipAngleField);
         grid.addRow(2, new Label(UiTerms.t("Cut Z:")), cutDepthField);
         grid.addRow(3, new Label(I18n.text("ui.4c6e267a7370")), toolDiaField);
 
-        Button calculateButton = new Button("Calculate"); calculateButton.setId("calc-vshape-run");
+        Button calculateButton = new Button(UiTerms.t("Calculate")); calculateButton.setId("calc-vshape-run");
         calculateButton.setMaxWidth(Double.MAX_VALUE);
         calculateButton.setOnAction(e -> calculate.run());
 
-        return new VBox(6, sectionTitle("V-Shape Tool Calculator"), grid, calculateButton);
+        return new VBox(6, sectionTitle(UiTerms.t("V-Shape Tool Calculator")), grid, calculateButton);
     }
 
     // --- ElectroPlating Calculator: appTools/ToolCalculators.py's on_calculate_eplate() ---
     private static Node buildElectroplatingSection() {
-        RadioButton dimensionsRadio = new RadioButton("Dimensions");
+        RadioButton dimensionsRadio = new RadioButton(UiTerms.t("Dimensions"));
         RadioButton areaRadio = new RadioButton(I18n.text("ui.7c6cbc5826d4"));
         ToolDescriptions.apply(dimensionsRadio,I18n.text("ui.e364ab194fce"), I18n.text("ui.3f406d17731f"));
         ToolDescriptions.apply(areaRadio,I18n.text("ui.27861d211218"), I18n.text("ui.e886f5706168"));
@@ -126,8 +126,8 @@ final class CalculatorsPanel {
                 growthField, currentField, timeField);
         timeField.setEditable(false);
 
-        HBox lengthRow = new HBox(6, new Label("Board Length:"), lengthField, new Label("cm"));
-        HBox widthRow = new HBox(6, new Label("Board Width:"), widthField, new Label("cm"));
+        HBox lengthRow = new HBox(6, new Label(UiTerms.t("Board Length:")), lengthField, new Label("cm"));
+        HBox widthRow = new HBox(6, new Label(UiTerms.t("Board Width:")), widthField, new Label("cm"));
         HBox areaRow = new HBox(6, new Label(I18n.text("ui.a8a0839b1beb")), areaField, new Label("cm²"));
         HBox.setHgrow(lengthField, Priority.ALWAYS);
         HBox.setHgrow(widthField, Priority.ALWAYS);
@@ -160,24 +160,24 @@ final class CalculatorsPanel {
             timeField.setText(String.format(java.util.Locale.ROOT, "%.1f", time));
         };
 
-        Button calculateButton = new Button("Calculate"); calculateButton.setId("calc-plating-run");
+        Button calculateButton = new Button(UiTerms.t("Calculate")); calculateButton.setId("calc-plating-run");
         calculateButton.setMaxWidth(Double.MAX_VALUE);
         calculateButton.setOnAction(e -> calculate.run());
 
         GridPane grid = new GridPane();
         grid.setHgap(8);
         grid.setVgap(6);
-        grid.addRow(0, new Label("Current Density (ASF):"), densityField);
-        grid.addRow(1, new Label("Copper Growth (µm):"), growthField);
-        grid.addRow(2, new Label("Current (A):"), currentField);
-        grid.addRow(3, new Label("Time (min):"), timeField);
+        grid.addRow(0, new Label(UiTerms.t("Current Density (ASF):")), densityField);
+        grid.addRow(1, new Label(UiTerms.t("Copper Growth (µm):")), growthField);
+        grid.addRow(2, new Label(UiTerms.t("Current (A):")), currentField);
+        grid.addRow(3, new Label(UiTerms.t("Time (min):")), timeField);
 
         // lengthRow/widthRow/areaRow toggle visibility instead of occupying fixed grid
         // rows - simpler to reason about than juggling GridPane row indices for a
         // variable set of visible rows.
         VBox areaInputs = new VBox(6, new HBox(10, dimensionsRadio, areaRadio), lengthRow, widthRow, areaRow);
 
-        return new VBox(6, sectionTitle("ElectroPlating Calculator"),
+        return new VBox(6, sectionTitle(UiTerms.t("ElectroPlating Calculator")),
                 new Label(I18n.text("ui.844091505a0d")), areaInputs, grid, calculateButton);
     }
 

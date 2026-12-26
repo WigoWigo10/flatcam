@@ -130,7 +130,9 @@ final class CalibrationToolPanel {
         table.add(new Label("Delta X"), 3, 0);
         table.add(new Label("Delta Y"), 4, 0);
         for (int i = 0; i < 4; i++) {
-            table.add(new Label(names[i]), 0, i + 1);
+            Label pointName = new Label(names[i]);
+            pointName.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+            table.add(pointName, 0, i + 1);
             for (int axis = 0; axis < 2; axis++) {
                 targets[i][axis] = field("", false);
                 table.add(targets[i][axis], 1 + axis, i + 1);
@@ -172,7 +174,7 @@ final class CalibrationToolPanel {
             status.setText(prompts[count[0]]);
             host.pickPoint(click -> {
                 if (click == null) {
-                    status.setText("Cancelado.");
+                    status.setText(UiTerms.t("Cancelled."));
                     start.setDisable(false);
                     return;
                 }

@@ -63,7 +63,7 @@ final class FiducialsToolPanel {
         size.setId("fid-size"); margin.setId("fid-margin"); thickness.setId("fid-thickness");
         ToggleGroup modes = new ToggleGroup();
         RadioButton auto = new RadioButton(I18n.text("ui.b803f24d52ed"));
-        RadioButton manual = new RadioButton("Manual");
+        RadioButton manual = new RadioButton(UiTerms.t("Manual"));
         auto.setToggleGroup(modes);
         manual.setToggleGroup(modes);
         auto.setSelected(true);
@@ -78,7 +78,7 @@ final class FiducialsToolPanel {
         up.setSelected(true);
         up.setId("fid-second-up"); down.setId("fid-second-down"); none.setId("fid-second-none");
         ToggleGroup types = new ToggleGroup();
-        RadioButton circular = new RadioButton("Circular");
+        RadioButton circular = new RadioButton(UiTerms.t("Circular"));
         RadioButton cross = new RadioButton(I18n.text("ui.52f957fe645a"));
         RadioButton chess = new RadioButton(I18n.text("ui.896470333ae3"));
         for (RadioButton radio : List.of(circular, cross, chess)) {
@@ -152,7 +152,7 @@ final class FiducialsToolPanel {
                     Consumer<Coordinate>[] next = new Consumer[1];
                     next[0] = point -> {
                         if (point == null) {
-                            status.setText("Cancelado.");
+                            status.setText(UiTerms.t("Cancelled."));
                             return;
                         }
                         clicks.add(point);

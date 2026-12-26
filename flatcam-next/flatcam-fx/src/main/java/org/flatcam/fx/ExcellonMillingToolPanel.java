@@ -50,9 +50,9 @@ final class ExcellonMillingToolPanel {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         table.getColumns().add(column("#", row -> Integer.toString(row.id)));
-        table.getColumns().add(column("Diameter", row -> String.format(Locale.ROOT, "%.4f", row.diameter)));
-        table.getColumns().add(column("Drills", row -> Integer.toString(row.drills)));
-        table.getColumns().add(column("Slots", row -> Integer.toString(row.slots)));
+        table.getColumns().add(column(UiTerms.t("Diameter"), row -> String.format(Locale.ROOT, "%.4f", row.diameter)));
+        table.getColumns().add(column(UiTerms.t("Drills"), row -> Integer.toString(row.drills)));
+        table.getColumns().add(column(UiTerms.t("Slots"), row -> Integer.toString(row.slots)));
         Runnable reload = () -> {
             ExcellonImage image = source.getValue().image();
             table.getItems().setAll(image.toolDiameters().entrySet().stream()
@@ -82,9 +82,9 @@ final class ExcellonMillingToolPanel {
         }, error);
         Consumer<Result> transfer = result -> onGenerate.accept(new Result(result.source(), result.toolIds(),
                 result.millDiameter(), result.kind(), imported.get()));
-        Button drills = new Button("Generate Geometry for Drills");
+        Button drills = new Button(UiTerms.t("Generate Geometry for Drills"));
         drills.getStyleClass().add("primary-action");
-        Button slots = new Button("Generate Geometry for Slots");
+        Button slots = new Button(UiTerms.t("Generate Geometry for Slots"));
         drills.setId("mill-generate-drills"); slots.setId("mill-generate-slots");
         for (Button button : List.of(drills, slots)) button.setMaxWidth(Double.MAX_VALUE);
         drills.setOnAction(event -> submit(source, table, diameter, Kind.DRILLS, error, transfer));
@@ -117,7 +117,7 @@ final class ExcellonMillingToolPanel {
                     ? source.getValue().image().drills().stream().anyMatch(hit -> selected.contains(hit.toolId()))
                     : source.getValue().image().slots().stream().anyMatch(hit -> selected.contains(hit.toolId()));
             if (!any) throw new IllegalArgumentException(I18n.text("ui.4ec150485fb1")
-                    + (kind == Kind.DRILLS ? "furos" : "slots") + ".");
+                    + (kind == Kind.DRILLS ? UiTerms.t("drills") : UiTerms.t("slots")) + ".");
             for (int id : selected) {
                 if (value > source.getValue().image().toolDiameters().get(id) + 1e-9)
                     throw new IllegalArgumentException(I18n.text("ui.34c8f4032a9e") + id + ".");
