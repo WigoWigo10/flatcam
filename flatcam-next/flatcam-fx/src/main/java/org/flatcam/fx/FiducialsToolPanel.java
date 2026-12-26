@@ -55,16 +55,19 @@ final class FiducialsToolPanel {
             copper.getSelectionModel().selectFirst();
         }
         ComboBox<TreeItem<String>> mask = combo(host.gerbers());
+        copper.setId("fid-copper"); mask.setId("fid-mask");
 
         TextField size = field(ToolDefaults.text("fiducials.size"));
         TextField margin = field(ToolDefaults.text("fiducials.margin"));
         TextField thickness = field(ToolDefaults.text("fiducials.thickness"));
+        size.setId("fid-size"); margin.setId("fid-margin"); thickness.setId("fid-thickness");
         ToggleGroup modes = new ToggleGroup();
         RadioButton auto = new RadioButton(I18n.text("ui.b803f24d52ed"));
         RadioButton manual = new RadioButton("Manual");
         auto.setToggleGroup(modes);
         manual.setToggleGroup(modes);
         auto.setSelected(true);
+        auto.setId("fid-auto"); manual.setId("fid-manual");
         ToggleGroup seconds = new ToggleGroup();
         RadioButton up = new RadioButton(I18n.text("ui.60b0e7da6fab"));
         RadioButton down = new RadioButton(I18n.text("ui.64c4c44e2cd7"));
@@ -73,6 +76,7 @@ final class FiducialsToolPanel {
             radio.setToggleGroup(seconds);
         }
         up.setSelected(true);
+        up.setId("fid-second-up"); down.setId("fid-second-down"); none.setId("fid-second-none");
         ToggleGroup types = new ToggleGroup();
         RadioButton circular = new RadioButton("Circular");
         RadioButton cross = new RadioButton(I18n.text("ui.52f957fe645a"));
@@ -81,6 +85,7 @@ final class FiducialsToolPanel {
             radio.setToggleGroup(types);
         }
         circular.setSelected(true);
+        circular.setId("fid-type-circular"); cross.setId("fid-type-cross"); chess.setId("fid-type-chess");
         margin.disableProperty().bind(auto.selectedProperty().not());
         thickness.disableProperty().bind(cross.selectedProperty().not());
 
@@ -108,9 +113,9 @@ final class FiducialsToolPanel {
             status.setText("");
         };
 
-        Button add = new Button(I18n.text("ui.e755a5e35044"));
+        Button add = new Button(I18n.text("ui.e755a5e35044")); add.setId("fid-add");
         add.setMaxWidth(Double.MAX_VALUE);
-        Button addOpenings = new Button(I18n.text("ui.7e24e72d2548"));
+        Button addOpenings = new Button(I18n.text("ui.7e24e72d2548")); addOpenings.setId("fid-add-openings");
         addOpenings.setMaxWidth(Double.MAX_VALUE);
 
         add.setOnAction(event -> {

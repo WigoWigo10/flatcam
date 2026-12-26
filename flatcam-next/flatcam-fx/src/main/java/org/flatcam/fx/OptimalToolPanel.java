@@ -42,7 +42,7 @@ final class OptimalToolPanel {
 
     static Node build(Host host, Runnable onClose) {
         ComboBox<TreeItem<String>> gerber = new ComboBox<>();
-        gerber.getItems().setAll(host.gerbers());
+        gerber.getItems().setAll(host.gerbers()); gerber.setId("opt-gerber");
         gerber.setMaxWidth(Double.MAX_VALUE);
         gerber.setConverter(new javafx.util.StringConverter<>() {
             @Override
@@ -60,21 +60,21 @@ final class OptimalToolPanel {
             gerber.getSelectionModel().selectFirst();
         }
         TextField precision = new TextField(ToolDefaults.text("optimal.precision"));
-        precision.setPrefColumnCount(4);
+        precision.setPrefColumnCount(4); precision.setId("opt-precision");
 
         TextField minimum = new TextField("0.0");
-        minimum.setEditable(false);
+        minimum.setEditable(false); minimum.setId("opt-minimum");
         minimum.setPrefColumnCount(8);
         TextField frequency = new TextField("0");
-        frequency.setEditable(false);
+        frequency.setEditable(false); frequency.setId("opt-pairs");
         frequency.setPrefColumnCount(5);
 
         ListView<String> minimumLocations = new ListView<>();
-        minimumLocations.setPrefHeight(90);
+        minimumLocations.setPrefHeight(90); minimumLocations.setId("opt-locations");
         ListView<String> otherDistances = new ListView<>();
-        otherDistances.setPrefHeight(110);
+        otherDistances.setPrefHeight(110); otherDistances.setId("opt-others");
         ListView<String> otherLocations = new ListView<>();
-        otherLocations.setPrefHeight(90);
+        otherLocations.setPrefHeight(90); otherLocations.setId("opt-other-locations");
 
         Label status = new Label();
         status.setWrapText(true);
@@ -111,7 +111,7 @@ final class OptimalToolPanel {
             }
         });
 
-        Button find = new Button(I18n.text("ui.81dcffea2551"));
+        Button find = new Button(I18n.text("ui.81dcffea2551")); find.setId("opt-find");
         find.setMaxWidth(Double.MAX_VALUE);
         find.setOnAction(event -> {
             errorLabel.setText("");

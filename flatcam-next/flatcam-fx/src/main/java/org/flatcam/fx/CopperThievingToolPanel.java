@@ -121,6 +121,7 @@ final class CopperThievingToolPanel {
         if (gerber.getValue() == null) {
             gerber.getSelectionModel().selectFirst();
         }
+        gerber.setId("thief-gerber");
         Label errorLabel = new Label();
         errorLabel.getStyleClass().add("form-error-label");
         errorLabel.setWrapText(true);
@@ -131,12 +132,15 @@ final class CopperThievingToolPanel {
         TextField clearance = number(ToolDefaults.text("thieving.clearance"));
         TextField margin = number(ToolDefaults.text("thieving.margin"));
         TextField minArea = number(ToolDefaults.text("thieving.minarea"));
+        clearance.setId("thief-clearance"); margin.setId("thief-margin"); minArea.setId("thief-min-area");
         ToggleGroup reference = new ToggleGroup();
         RadioButton itself = radio(I18n.text("ui.3d2b51c03aed"), reference, Reference.ITSELF);
         RadioButton area = radio(I18n.text("ui.c24f9b8e521c"), reference, Reference.AREA);
         RadioButton box = radio(I18n.text("ui.a8e4c7c07fd3"), reference, Reference.BOX);
         itself.setSelected(true);
+        itself.setId("thief-ref-itself"); area.setId("thief-ref-area"); box.setId("thief-ref-box");
         ComboBox<TreeItem<String>> referenceObject = chooser(host.references());
+        referenceObject.setId("thief-reference-object");
         ToolDescriptions.apply(referenceObject,I18n.text("ui.a66e08f4f6c3"), I18n.text("ui.467c07f2376a"));
         referenceObject.getSelectionModel().selectFirst();
         referenceObject.disableProperty().bind(box.selectedProperty().not());
@@ -150,7 +154,7 @@ final class CopperThievingToolPanel {
 
         List<double[]> zones = new ArrayList<>();
         Label zoneCount = new Label(I18n.text("ui.a9a84277720a"));
-        Button drawZone = new Button(I18n.text("ui.689fdb1ce672"));
+        Button drawZone = new Button(I18n.text("ui.689fdb1ce672")); drawZone.setId("thief-draw-zone");
         Button clearZones = new Button(I18n.text("ui.f60938e98613"));
         drawZone.setOnAction(event -> host.pickPoint(first -> {
             if (first == null) {
@@ -185,6 +189,7 @@ final class CopperThievingToolPanel {
         RadioButton squares = radio(I18n.text("ui.bcfd287153a7"), fill, Fill.SQUARE);
         RadioButton lines = radio(I18n.text("ui.078d9be289fe"), fill, Fill.LINE);
         solid.setSelected(true);
+        solid.setId("thief-fill-solid"); dots.setId("thief-fill-dots"); squares.setId("thief-fill-squares"); lines.setId("thief-fill-lines");
         TextField dotDiameter = number(ToolDefaults.text("thieving.dotdiameter"));
         TextField dotSpacing = number(ToolDefaults.text("thieving.dotspacing"));
         TextField squareSize = number(ToolDefaults.text("thieving.squaresize"));
@@ -206,7 +211,7 @@ final class CopperThievingToolPanel {
         area.disableProperty().bind(lines.selectedProperty());
         box.disableProperty().bind(lines.selectedProperty());
 
-        Button thieve = new Button(I18n.text("ui.5e8ee1bc1239"));
+        Button thieve = new Button(I18n.text("ui.5e8ee1bc1239")); thieve.setId("thief-run");
         thieve.setMaxWidth(Double.MAX_VALUE);
         thieve.setOnAction(event -> {
             errorLabel.setText("");
@@ -246,7 +251,8 @@ final class CopperThievingToolPanel {
         // --- robber bar ---
         TextField robberMargin = number(ToolDefaults.text("thieving.robbermargin"));
         TextField robberThickness = number(ToolDefaults.text("thieving.robberthickness"));
-        Button robber = new Button(I18n.text("ui.afa06dc5dab5"));
+        robberMargin.setId("thief-robber-margin"); robberThickness.setId("thief-robber-thickness");
+        Button robber = new Button(I18n.text("ui.afa06dc5dab5")); robber.setId("thief-robber");
         robber.setMaxWidth(Double.MAX_VALUE);
         robber.setOnAction(event -> {
             errorLabel.setText("");
@@ -267,18 +273,18 @@ final class CopperThievingToolPanel {
 
         // --- pattern plating mask ---
         ComboBox<TreeItem<String>> maskObject = chooser(host.gerbers());
-        maskObject.getSelectionModel().selectFirst();
-        TextField maskClearance = number(ToolDefaults.text("thieving.maskclearance"));
+        maskObject.getSelectionModel().selectFirst(); maskObject.setId("thief-mask-object");
+        TextField maskClearance = number(ToolDefaults.text("thieving.maskclearance")); maskClearance.setId("thief-mask-clearance");
         ToggleGroup plating = new ToggleGroup();
         RadioButton both = radio(I18n.text("ui.727f1e023503"), plating, Plating.BOTH);
         RadioButton onlyThieving = radio("Thieving", plating, Plating.THIEVING);
         RadioButton onlyRobber = radio("Robber bar", plating, Plating.ROBBER);
         RadioButton nothing = radio(I18n.text("ui.496a53a0f11e"), plating, Plating.NONE);
-        both.setSelected(true);
+        both.setSelected(true); both.setId("thief-mask-both");
         TextField platedArea = new TextField("0.0");
-        platedArea.setEditable(false);
+        platedArea.setEditable(false); platedArea.setId("thief-plated-area");
         platedArea.setPrefColumnCount(8);
-        Button mask = new Button(I18n.text("ui.8b3d64948680"));
+        Button mask = new Button(I18n.text("ui.8b3d64948680")); mask.setId("thief-mask");
         mask.setMaxWidth(Double.MAX_VALUE);
         mask.setOnAction(event -> {
             errorLabel.setText("");

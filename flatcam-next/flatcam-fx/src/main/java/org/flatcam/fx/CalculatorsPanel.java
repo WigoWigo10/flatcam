@@ -43,8 +43,8 @@ final class CalculatorsPanel {
 
     // --- Units Calculator: appTools/ToolCalculators.py's on_calculate_inch_units()/on_calculate_mm_units() ---
     private static Node buildUnitsSection() {
-        TextField mmField = new TextField("0");
-        TextField inchField = new TextField("0");
+        TextField mmField = new TextField("0"); mmField.setId("calc-mm");
+        TextField inchField = new TextField("0"); inchField.setId("calc-inch");
         ToolDescriptions.apply(mmField,I18n.text("ui.2fd77275578b"), I18n.text("ui.06d7c00546f8"));
         ToolDescriptions.apply(inchField,I18n.text("ui.ca0fd4130ed5"), I18n.text("ui.ad32f03fdca7"));
         compactFields(mmField, inchField);
@@ -73,10 +73,10 @@ final class CalculatorsPanel {
 
     // --- V-Shape Tool Calculator: appTools/ToolCalculators.py's on_calculate_tool_dia() ---
     private static Node buildVShapeSection() {
-        TextField tipDiaField = new TextField("0.2");
-        TextField tipAngleField = new TextField("30");
-        TextField cutDepthField = new TextField("0.05");
-        TextField toolDiaField = new TextField("0.0000");
+        TextField tipDiaField = new TextField("0.2"); tipDiaField.setId("calc-tip-dia");
+        TextField tipAngleField = new TextField("30"); tipAngleField.setId("calc-tip-angle");
+        TextField cutDepthField = new TextField("0.05"); cutDepthField.setId("calc-cut-depth");
+        TextField toolDiaField = new TextField("0.0000"); toolDiaField.setId("calc-tool-dia");
         compactFields(tipDiaField, tipAngleField, cutDepthField, toolDiaField);
         toolDiaField.setEditable(false);
 
@@ -96,7 +96,7 @@ final class CalculatorsPanel {
         grid.addRow(2, new Label(UiTerms.t("Cut Z:")), cutDepthField);
         grid.addRow(3, new Label(I18n.text("ui.4c6e267a7370")), toolDiaField);
 
-        Button calculateButton = new Button("Calculate");
+        Button calculateButton = new Button("Calculate"); calculateButton.setId("calc-vshape-run");
         calculateButton.setMaxWidth(Double.MAX_VALUE);
         calculateButton.setOnAction(e -> calculate.run());
 
@@ -114,14 +114,14 @@ final class CalculatorsPanel {
         areaRadio.setToggleGroup(areaModeGroup);
         dimensionsRadio.setSelected(true);
 
-        TextField lengthField = new TextField("10.0");
-        TextField widthField = new TextField("10.0");
-        TextField areaField = new TextField("100.0");
-        TextField densityField = new TextField("13.0");
-        TextField growthField = new TextField("10.0");
-        TextField currentField = new TextField("0.00");
+        TextField lengthField = new TextField("10.0"); lengthField.setId("calc-length");
+        TextField widthField = new TextField("10.0"); widthField.setId("calc-width");
+        TextField areaField = new TextField("100.0"); areaField.setId("calc-area");
+        TextField densityField = new TextField("13.0"); densityField.setId("calc-density");
+        TextField growthField = new TextField("10.0"); growthField.setId("calc-growth");
+        TextField currentField = new TextField("0.00"); currentField.setId("calc-current");
         currentField.setEditable(false);
-        TextField timeField = new TextField("0.0");
+        TextField timeField = new TextField("0.0"); timeField.setId("calc-time");
         compactFields(lengthField, widthField, areaField, densityField,
                 growthField, currentField, timeField);
         timeField.setEditable(false);
@@ -160,7 +160,7 @@ final class CalculatorsPanel {
             timeField.setText(String.format(java.util.Locale.ROOT, "%.1f", time));
         };
 
-        Button calculateButton = new Button("Calculate");
+        Button calculateButton = new Button("Calculate"); calculateButton.setId("calc-plating-run");
         calculateButton.setMaxWidth(Double.MAX_VALUE);
         calculateButton.setOnAction(e -> calculate.run());
 
