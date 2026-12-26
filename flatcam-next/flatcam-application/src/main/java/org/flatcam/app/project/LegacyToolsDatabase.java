@@ -157,7 +157,10 @@ public final class LegacyToolsDatabase {
         return List.copyOf(tools);
     }
 
-    public record PaintTool(String name, PaintParameters parameters) {
+    /** {@code profile} and {@code machining} are the entry's TT and optional CNC fields, carried to the painted Geometry. */
+    public record PaintTool(String name, PaintParameters parameters, ToolProfile profile, MillingTool machining) {
+        public PaintTool(String name, PaintParameters parameters) { this(name, parameters, ToolProfile.C1, null); }
+        public PaintTool { profile = profile == null ? ToolProfile.C1 : profile; }
         @Override public String toString() { return name + " - " + parameters.toolDiameters().getFirst(); }
     }
 
@@ -193,7 +196,8 @@ public final class LegacyToolsDatabase {
                         data.optDouble("tools_paint_overlap", 20) / 100, data.optDouble("tools_paint_offset", 0),
                         value, data.optBoolean("tools_paint_connect", true), data.optBoolean("tools_paint_contour", true),
                         NccOrder.REVERSE, false);
-                tools.add(new PaintTool(entry.optString("name", "Tool " + id), parameters));
+                tools.add(new PaintTool(entry.optString("name", "Tool " + id), parameters,
+                        ToolProfile.fromLegacy(entry.optString("tool_type", "C1")), camMachining(entry)));
             } catch (RuntimeException invalid) { throw new IOException("Invalid Paint tool " + id + ": " + invalid.getMessage(), invalid); }
         }
         return List.copyOf(tools);
