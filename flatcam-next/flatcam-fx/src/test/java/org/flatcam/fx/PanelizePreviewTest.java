@@ -62,7 +62,7 @@ class PanelizePreviewTest {
         var overlapping = new PanelizePreview.Input(List.of(new PlotAreaView.PreviewLayer(board(), PlotAreaView.LayerCategory.GERBER, false)), board().getBoundary(),
                 F.toGeometry(new Envelope(100, 160, 200, 240)),
                 new Panelize.Layout(2, 2, false, 50, 35), true, true, true);
-        assertTrue(PanelizePreview.build(overlapping, () -> false).notice().contains("sobreposicao"));
+        assertTrue(PanelizePreview.build(overlapping, () -> false).notice().contains("sobreposição"));
     }
     @Test void lineworkIncludesPolygonHolesButDoesNotTurnLinesIntoEndpoints() {
         var original = board();
