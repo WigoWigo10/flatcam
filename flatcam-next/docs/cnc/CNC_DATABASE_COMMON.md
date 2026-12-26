@@ -92,7 +92,9 @@ Isolation ou NCC; salvar/reabrir `.fcnproj` antes do CNC; revisar o conflito,
 confirmar e gerar; reabrir novamente e conferir perfil/posições. Repetir
 Drilling com uma e depois duas brocas selecionadas, e Cutout Thin com a base.
 
-Ainda pendentes: validação manual com a base/projeto real, consumo explícito
-pelo Tcl e outras opções globais (por exemplo, sondagem e exclusões da DB).
+Consumo pelo Tcl: `cncjob`/`drillcncjob -tooldb <nome> ?-dbpath arquivo?`
+(26/12/2026; detalhes em `TERMINAL_TCL.md`).
+
+Ainda pendentes: validação manual com a base/projeto real e outras opções globais (por exemplo, sondagem e exclusões da DB).
 Nenhuma mudança no algoritmo CAM, na GPU ou garantia de segurança física CNC;
 prévia não simula macros M6 nem substitui conferência e ensaio a seco.

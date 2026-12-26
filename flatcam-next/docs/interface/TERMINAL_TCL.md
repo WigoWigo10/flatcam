@@ -506,3 +506,22 @@ Onze famílias FlatCAM a mais, conferidas contra os `TclCommand*.py` de referên
 Testes: unidade em `TclFlatcamCommandsTest`. Sessão real em `TclLiveHostTest` com primitivas, arquivos SVG/DXF/G-code, painel 3×2, furos com tolerância e as três áreas do Paint.
 
 Ainda faltam, entre outros: `new_excellon`/`new_gerber`, `export_dxf`, `geo_cutout`, `follow`, `interiors`/`exteriors`, `subtract`, `nregions`, `set_origin` e as consultas e alterações do sistema (`get_sys`, `set_sys`, `list_sys`).
+
+### Incremento: Tools Database no Tcl (`-tooldb`) — 2026-12-26
+
+Extensão do FX, sem equivalente no Tcl do FlatCAM Python (nenhum comando de
+`tclCommands/` lê a base). `cncjob` e `drillcncjob` aceitam `-tooldb <nome>`:
+as opções não informadas vêm da entrada da Tools Database com esse nome.
+
+- `cncjob`: fresa (alvo Milling) → `-dia`, `-z_cut`, `-z_move`, `-feedrate`,
+  `-feedrate_z`, `-feedrate_rapid`. Com `-tooldb`, essas opções deixam de ser
+  obrigatórias.
+- `drillcncjob`: broca (alvo Drilling) → `-drillz`, `-travelz`, `-feedrate_z`,
+  `-dpp` (se a broca usa Multi-Depth), `-spindlespeed` e `-dwelltime` (se usa dwell).
+- `-dbpath <arquivo>` escolhe a base; sem ele vale a última base aberta na
+  interface. O Terminal nunca abre diálogo.
+- Opções informadas têm prioridade. Nome inexistente, repetido ou de outro tipo
+  de ferramenta é erro, sem escolher outra entrada.
+- Como na interface, a base não é convertida para as unidades do objeto.
+  Perfil de pós-processador, troca e demais campos da base não são aplicados
+  pelo `cncjob`, que não expõe essas opções.
