@@ -12,7 +12,7 @@ foram substituídas somente nesse escopo. [LASER_GROUPS.md](LASER_GROUPS.md).
 ## Atualização — 2026-10-24
 
 End Z/XY comuns agora são aceitos no backend/painel e aparecem no resumo.
-Potência desligada, Z em `max(Focus/End Z, End Z solicitado)`, depois XY e
+Potência desligada, Z em `max(Focus Z, End Z solicitado)`, depois XY e
 eventual descida final. Marlin aguarda todo esse estacionamento com M400.
 Start Z, troca mecânica, exclusões e parâmetros individuais continuam fora.
 Corpus ampliado a 28 receitas/perfil: GRBL 0/28/0/0/0 e os outros três

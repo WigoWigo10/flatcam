@@ -119,7 +119,7 @@ após o ajuste; permanecem sem problemas estáticos FX e sem paridade física.
 
 Os quatro perfis laser aceitam **End Z e End X,Y comuns** no backend e no
 painel Geometry → CNC. Potência é desligada antes do estacionamento. O
-gerador sobe para `max(Focus/End Z, End Z solicitado)`, faz o XY nessa altura
+gerador sobe para `max(Focus Z, End Z solicitado)`, faz o XY nessa altura
 e só depois desce se necessário. Marlin mantém M400 após todo o estacionamento.
 Deslocamento XY final entra na geometria de viagem da prévia; o resumo CNC
 mostra os valores solicitados e a altura do deslocamento.

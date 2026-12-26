@@ -9,7 +9,7 @@ sem push. Fontes Python e projetos privados não foram alterados.
 - `Z_laser` e os dois Marlin laser aceitam foco Z por grupo, usando o campo
   existente `safeZ`/Focus Z. Continuam exigindo valores positivos e finitos.
 - `GRBL_laser` simples não posiciona foco antes dos trajetos. Valores
-  diferentes de Focus/End Z entre grupos são recusados; use `Z_laser` para
+  diferentes de Focus Z entre grupos são recusados; use `Z_laser` para
   posicionar foco. Não há troca mecânica, Tn ou M6 entre grupos.
 - Feed rapids, perfil e posições finais permanecem comuns. FAN aceita 1–255;
   os demais perfis usam S bruto, sem transformar o valor em RPM físico.

@@ -61,7 +61,10 @@ não a paridade completa de todos os parâmetros nem a validação física.
   de pontos e repetição de passes laser ainda não estão implementadas.
 - **Z laser:** altura compartilhada entre ferramentas, sem foco individual.
   Lasers Marlin aplicam Focus Z inicialmente; GRBL_laser não move Z inicialmente.
-  Todos encerram desligados e vão a Focus/End Z (o FX ainda não separa essas alturas).
+  Todos encerram desligados. Focus Z (por grupo) e End Z (comum, em Posições) são
+  separados: o fim sobe a `max(Focus Z, End Z)`, faz o XY final e desce ao End Z.
+  Sem End Z explícito, fica no Focus Z do último grupo (no Python, `endz` é sempre
+  numérico). Diferença deliberada: o Python vai direto a `z_end`, mesmo abaixo do foco.
 - **Prévia laser:** reconhece `FCFX LASER` e os nomes dos perfis nos cabeçalhos
   FX/Python. Classifica emissão por `M3/M4/M5` ou `M106/M107` e `S`, não pelo sinal
   de Z. Sem identificação de laser mantém a regra de fresagem. A estimativa de
